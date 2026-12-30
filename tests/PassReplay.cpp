@@ -1,12 +1,16 @@
 // Draw a render pass kept by the guest (bridge/pass_capture.hpp) again on this Mac, through a Vulkan driver given
 // by its ICD file, and compare the result with what the guest's software driver made of it, pixel by pixel.
-//   pass-replay PASS.bin LOADER.dylib ICD.json OUT-PREFIX
+//   pass-replay PASS.bin LOADER.dylib ICD.json OUT-PREFIX [RUNS]
+// With RUNS (40 if not given) the pass is drawn that many times, each from the same starting picture, and timed:
+// how long recording its commands takes, and how long from handing them over until the driver has finished.
 // Writes OUT-PREFIX-{guest,replay,diff}.rgba (width x height, 4 bytes a pixel; the diff is eight times the distance).
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
 #include "../bridge/pass_format.h"
 #include "../bridge/spirv.hpp"
 #include <dlfcn.h>
+#include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -68,7 +72,9 @@ static VkComponentMapping mapping(uint32_t s){
 }
 template<class T> static const T *take(const uint8_t *&at,uint32_t n){auto *p=(const T*)at;at+=(size_t)n*sizeof(T);return p;}
 int main(int argc,char **argv){
-    if(argc!=5){fprintf(stderr,"usage: pass-replay PASS.bin LOADER.dylib ICD.json OUT-PREFIX\n");return 1;}
+    if(argc!=5&&argc!=6){fprintf(stderr,"usage: pass-replay PASS.bin LOADER.dylib ICD.json OUT-PREFIX [RUNS]\n");return 1;}
+    const int runs=argc==6?std::max(1,atoi(argv[5])):40;
+    auto clock=[]{return std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();};
     FILE *in=fopen(argv[1],"rb");
     if(!in)fail("no such file");
     fseek(in,0,SEEK_END);long length=ftell(in);fseek(in,0,SEEK_SET);
@@ -127,7 +133,7 @@ int main(int argc,char **argv){
     OK(I(vkCreateDevice)(gpu,&dc,nullptr,&device));
     gdpa=I(vkGetDeviceProcAddr);
     VkQueue queue;D(vkGetDeviceQueue)(device,0,0,&queue);
-    VkCommandPoolCreateInfo pc={VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO};
+    VkCommandPoolCreateInfo pc={VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,nullptr,VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT};
     VkCommandPool pool;OK(D(vkCreateCommandPool)(device,&pc,nullptr,&pool));
     VkCommandBufferAllocateInfo ca={VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,nullptr,pool,VK_COMMAND_BUFFER_LEVEL_PRIMARY,1};
     VkCommandBuffer c;OK(D(vkAllocateCommandBuffers)(device,&ca,&c));
@@ -286,6 +292,7 @@ int main(int argc,char **argv){
     }
     std::map<uint64_t,VkPipeline> pipeline;
     std::map<uint64_t,const HrpPipeline*> pipelineInfo;
+    const double pipelinesFrom=clock();
     for(uint32_t i=0;i<h.pipelines;i++){
         auto &p=pipelines[i];
         VkSpecializationInfo spec[2]{};
@@ -331,6 +338,7 @@ int main(int argc,char **argv){
         if(made){fprintf(stderr,"pipeline %u (shaders %08x %08x) was refused: %d\n",i,p.vs,p.fs,(int)made);exit(4);}
         pipelineInfo[p.id]=&p;
     }
+    const double pipelinesTook=clock()-pipelinesFrom;
 
     std::map<int,uint32_t> perType;
     for(uint32_t i=0;i<h.setLayouts;i++)for(uint32_t k=0;k<setLayouts[i].n;k++)perType[(int)setLayouts[i].b[k].type]+=setLayouts[i].b[k].count*(h.sets+1);
@@ -390,52 +398,82 @@ int main(int argc,char **argv){
     memcpy(clears[0].color.float32,h.clearColor,16);
     clears[1].depthStencil={h.clearDepth,h.clearStencil};
     VkRenderPassBeginInfo begin={VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,nullptr,pass,frame,{{(int32_t)h.area[0],(int32_t)h.area[1]},{h.area[2],h.area[3]}},2,clears};
-    D(vkCmdBeginRenderPass)(c,&begin,VK_SUBPASS_CONTENTS_INLINE);
+    // Everything is in place: hand over the copies, then draw the pass by itself.
+    VkSubmitInfo si={VK_STRUCTURE_TYPE_SUBMIT_INFO};
+    si.commandBufferCount=1;si.pCommandBuffers=&c;
+    auto run=[&]{OK(D(vkEndCommandBuffer)(c));OK(D(vkQueueSubmit)(queue,1,&si,VK_NULL_HANDLE));OK(D(vkQueueWaitIdle)(queue));};
+    run();
+    std::vector<double> recording,running;
     uint32_t drawn=0,cleared=0;
-    for(uint32_t i=0;i<h.draws;i++){
-        auto &d=draws[i];
-        if(d.kind==2){
-            VkClearAttachment a{};
-            a.aspectMask=d.aspect;
-            if(d.aspect&VK_IMAGE_ASPECT_COLOR_BIT)memcpy(a.clearValue.color.float32,d.clear,16);
-            else a.clearValue.depthStencil={d.clear[0],(uint32_t)d.clear[1]};
-            if(!(d.aspect&VK_IMAGE_ASPECT_COLOR_BIT)&&!depthFormat)continue;
-            VkClearRect r={{{d.scissor[0],d.scissor[1]},{(uint32_t)d.scissor[2],(uint32_t)d.scissor[3]}},0,1};
-            D(vkCmdClearAttachments)(c,1,&a,1,&r);cleared++;
-            continue;
+    for(int turn=0;turn<runs;turn++){
+        if(turn&&loaded){ // the same starting picture every time
+            OK(D(vkBeginCommandBuffer)(c,&cb));
+            move(c,color,VK_IMAGE_ASPECT_COLOR_BIT,colorLayout,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+            VkBufferImageCopy r{};
+            r.bufferOffset=h.before;r.imageSubresource={VK_IMAGE_ASPECT_COLOR_BIT,0,0,1};r.imageExtent={W,H,1};
+            D(vkCmdCopyBufferToImage)(c,source,color,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,1,&r);
+            move(c,color,VK_IMAGE_ASPECT_COLOR_BIT,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,colorLayout);
+            run();
         }
-        auto *p=pipelineInfo[d.pipeline];auto *l=pipeLayoutInfo[p->layout];
-        D(vkCmdBindPipeline)(c,VK_PIPELINE_BIND_POINT_GRAPHICS,pipeline[d.pipeline]);
-        VkViewport vp={d.viewport[0],d.viewport[1],d.viewport[2],d.viewport[3],d.viewport[4],d.viewport[5]};
-        VkRect2D sc={{d.scissor[0],d.scissor[1]},{(uint32_t)d.scissor[2],(uint32_t)d.scissor[3]}};
-        D(vkCmdSetViewport)(c,0,1,&vp);D(vkCmdSetScissor)(c,0,1,&sc);
-        for(uint32_t k=0;k<p->bindings;k++){
-            uint32_t b=p->bind[k].binding;
-            D(vkCmdBindVertexBuffers)(c,b,1,&buffer[d.vertex[b]],&d.vertexAt[b]);
+        drawn=cleared=0;
+        const double t0=clock();
+        OK(D(vkBeginCommandBuffer)(c,&cb));
+        D(vkCmdBeginRenderPass)(c,&begin,VK_SUBPASS_CONTENTS_INLINE);
+        for(uint32_t i=0;i<h.draws;i++){
+            auto &d=draws[i];
+            if(d.kind==2){
+                VkClearAttachment a{};
+                a.aspectMask=d.aspect;
+                if(d.aspect&VK_IMAGE_ASPECT_COLOR_BIT)memcpy(a.clearValue.color.float32,d.clear,16);
+                else a.clearValue.depthStencil={d.clear[0],(uint32_t)d.clear[1]};
+                if(!(d.aspect&VK_IMAGE_ASPECT_COLOR_BIT)&&!depthFormat)continue;
+                VkClearRect r={{{d.scissor[0],d.scissor[1]},{(uint32_t)d.scissor[2],(uint32_t)d.scissor[3]}},0,1};
+                D(vkCmdClearAttachments)(c,1,&a,1,&r);cleared++;
+                continue;
+            }
+            auto *p=pipelineInfo[d.pipeline];auto *l=pipeLayoutInfo[p->layout];
+            D(vkCmdBindPipeline)(c,VK_PIPELINE_BIND_POINT_GRAPHICS,pipeline[d.pipeline]);
+            VkViewport vp={d.viewport[0],d.viewport[1],d.viewport[2],d.viewport[3],d.viewport[4],d.viewport[5]};
+            VkRect2D sc={{d.scissor[0],d.scissor[1]},{(uint32_t)d.scissor[2],(uint32_t)d.scissor[3]}};
+            D(vkCmdSetViewport)(c,0,1,&vp);D(vkCmdSetScissor)(c,0,1,&sc);
+            for(uint32_t k=0;k<p->bindings;k++){
+                uint32_t b=p->bind[k].binding;
+                D(vkCmdBindVertexBuffers)(c,b,1,&buffer[d.vertex[b]],&d.vertexAt[b]);
+            }
+            if(d.kind==1)D(vkCmdBindIndexBuffer)(c,buffer[d.index],d.indexAt,(VkIndexType)d.indexType);
+            for(uint32_t k=0;k<l->sets&&k<8;k++)if(d.set[k])
+                D(vkCmdBindDescriptorSets)(c,VK_PIPELINE_BIND_POINT_GRAPHICS,pipeLayout[p->layout],k,1,&set[d.set[k]-1],d.dynamics[k]<4?d.dynamics[k]:4,d.dynamic[k]);
+            for(uint32_t k=0;k<l->ranges;k++)if(l->push[k].offset+l->push[k].size<=256)
+                D(vkCmdPushConstants)(c,pipeLayout[p->layout],l->push[k].stages,l->push[k].offset,l->push[k].size,d.push+l->push[k].offset);
+            if(d.kind==1)D(vkCmdDrawIndexed)(c,d.count,d.instances,d.first,d.vertexOffset,d.firstInstance);
+            else D(vkCmdDraw)(c,d.count,d.instances,d.first,d.firstInstance);
+            drawn++;
         }
-        if(d.kind==1)D(vkCmdBindIndexBuffer)(c,buffer[d.index],d.indexAt,(VkIndexType)d.indexType);
-        for(uint32_t k=0;k<l->sets&&k<8;k++)if(d.set[k])
-            D(vkCmdBindDescriptorSets)(c,VK_PIPELINE_BIND_POINT_GRAPHICS,pipeLayout[p->layout],k,1,&set[d.set[k]-1],d.dynamics[k]<4?d.dynamics[k]:4,d.dynamic[k]);
-        for(uint32_t k=0;k<l->ranges;k++)if(l->push[k].offset+l->push[k].size<=256)
-            D(vkCmdPushConstants)(c,pipeLayout[p->layout],l->push[k].stages,l->push[k].offset,l->push[k].size,d.push+l->push[k].offset);
-        if(d.kind==1)D(vkCmdDrawIndexed)(c,d.count,d.instances,d.first,d.vertexOffset,d.firstInstance);
-        else D(vkCmdDraw)(c,d.count,d.instances,d.first,d.firstInstance);
-        drawn++;
+        D(vkCmdEndRenderPass)(c);
+        OK(D(vkEndCommandBuffer)(c));
+        const double t1=clock();
+        OK(D(vkQueueSubmit)(queue,1,&si,VK_NULL_HANDLE));
+        OK(D(vkQueueWaitIdle)(queue));
+        recording.push_back(t1-t0);running.push_back(clock()-t1);
     }
-    D(vkCmdEndRenderPass)(c);
     void *result=nullptr;
     VkBuffer back=makeBuffer(4ull*W*H,VK_BUFFER_USAGE_TRANSFER_DST_BIT,true,&result);
+    OK(D(vkBeginCommandBuffer)(c,&cb));
     move(c,color,VK_IMAGE_ASPECT_COLOR_BIT,colorLayout,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
     VkBufferImageCopy whole{};
     whole.imageSubresource={VK_IMAGE_ASPECT_COLOR_BIT,0,0,1};whole.imageExtent={W,H,1};
     D(vkCmdCopyImageToBuffer)(c,color,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,back,1,&whole);
-    OK(D(vkEndCommandBuffer)(c));
-    VkSubmitInfo si={VK_STRUCTURE_TYPE_SUBMIT_INFO};
-    si.commandBufferCount=1;si.pCommandBuffers=&c;
-    OK(D(vkQueueSubmit)(queue,1,&si,VK_NULL_HANDLE));
-    OK(D(vkQueueWaitIdle)(queue));
+    run();
     printf("replayed %u draws and %u clears\n",drawn,cleared);
-
+    {
+        // The first runs carry one-off work (shaders made ready on first use); they are told apart from the rest.
+        auto middle=[](std::vector<double> v,double part){std::sort(v.begin(),v.end());return v[(size_t)(part*(v.size()-1))];};
+        std::vector<double> later(running.begin()+(running.size()>8?4:0),running.end()),whole;
+        for(size_t k=running.size()>8?4:0;k<running.size();k++)whole.push_back(recording[k]+running[k]);
+        printf("timing: %u pipelines made in %.1f ms; first run %.2f ms; then over %zu runs: recording %.3f ms, running %.3f ms (95th %.3f), both %.3f ms (95th %.3f)\n",
+               h.pipelines,pipelinesTook,recording[0]+running[0],later.size(),middle(std::vector<double>(recording.begin()+(recording.size()>8?4:0),recording.end()),.5),
+               middle(later,.5),middle(later,.95),middle(whole,.5),middle(whole,.95));
+    }
     const uint8_t *guest=data+h.after,*mine=(const uint8_t*)result,*before=loaded?data+h.before:nullptr;
     uint64_t pixels=(uint64_t)W*H,differ=0,over2=0,over8=0,over32=0,total=0,changed=0,peak=0;
     std::vector<uint8_t> diff(pixels*4);
