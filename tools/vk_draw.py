@@ -1,0 +1,83 @@
+"""Wrap the guest ICD's Vulkan entry points after the existing OHOS adaptations."""
+from pathlib import Path
+import os
+import sys
+folder=Path('build/adapted')
+src=Path(sys.argv[1]).read_text()
+src=src.replace('#include "blur.h"',Path('upstream/Droidmony/drivers/vulkan/blur.h').read_text())
+from batch_frontend import batch_frontend,guard_commands
+src=batch_frontend(src)
+marker='static const Ent mine[]={'
+assert src.count(marker)==1
+functions=[]
+entries=[]
+profile=os.environ.get("HR_VK_PROFILE")=="1"
+profile_pre={
+    "CmdDraw":"drawprofile::record(c,v,n,false);",
+    "CmdDrawIndexed":"drawprofile::record(c,n,i,true);",
+    "DestroyShaderModule":"drawprofile::fingerprints.erase(x);",
+    "DestroyPipeline":"drawprofile::pairs.erase(x);",
+    "DestroyDevice":"drawprofile::clear();"
+}
+profile_post={
+    "CreateShaderModule":"drawprofile::shader(*o,c);",
+    "CreateGraphicsPipelines":"for(u32 k=0;k<n;k++)drawprofile::pipeline(o[k],ci[k]);"
+}
+def wrap(name,args,post='',pre='',ret='void',orig=False):
+    # Call the existing translation layer, or the real driver for a new entry.
+    names=','.join(x.split()[-1].lstrip('*') for x in args.split(','))
+    symbol='vk'+name
+    if orig:
+        target='hrBefore'+name
+    else:
+        target='D('+symbol+')'
+        entries.append('{"'+symbol+'",(PFN_vkVoidFunction)x_'+symbol+'},')
+    target={'CmdBindVertexBuffers':'tape::vertex','CmdBindDescriptorSets':'tape::set',
+            'CmdEndRenderPass':'tape::end','CmdPipelineBarrier':'tape::barrier'}.get(name,target)
+    if profile:
+        pre=profile_pre.get(name,'')+pre
+        post+=profile_post.get(name,'')
+    body='if(!vdraw::mode())return '+target+'('+names+');'+pre
+    if ret!='void':body+='auto result='
+    body+=target+'('+names+');'
+    if ret!='void':body+='if(result==VK_SUCCESS){'+post+'}return result;'
+    else:body+=post
+    functions.append((orig,symbol,'API '+ret+' x_'+symbol+'('+args+'){'+body+'}'))
+def create(name,post,orig=False,pre=''):
+    wrap('Create'+name,'VkDevice d,const Vk'+name+'CreateInfo *c,const VkAllocationCallbacks *a,Vk'+name+' *o',post,pre,'VkResult',orig)
+def drop(name,what,orig=False):
+    wrap('Destroy'+name,'VkDevice d,Vk'+name+' x,const VkAllocationCallbacks *a','',what+'.erase(x);',orig=orig)
+create('Image','images.put(*o,{c->extent.width,c->extent.height,(u32)c->format,c->usage,c->mipLevels,(u32)c->samples,c->arrayLayers});',True)
+create('ImageView','views.put(*o,{c->image,(u32)c->format,c->subresourceRange.baseMipLevel,c->subresourceRange.baseArrayLayer});',True)
+create('Framebuffer','framebuffers.put(*o,{c->attachmentCount&&c->pAttachments?c->pAttachments[0]:VK_NULL_HANDLE,c->width,c->height,c->layers,c->attachmentCount});')
+create('Buffer','sizes.put(*o,c->size);',False,'auto ci=*c;if(mode()&&(ci.usage&(VK_BUFFER_USAGE_VERTEX_BUFFER_BIT|VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT|VK_BUFFER_USAGE_STORAGE_BUFFER_BIT)))ci.usage|=VK_BUFFER_USAGE_TRANSFER_SRC_BIT;c=&ci;')
+create('Sampler','samplers.put(*o,{(u32)c->magFilter,(u32)c->minFilter,(u32)c->addressModeU,(u32)c->addressModeV});')
+create('ShaderModule','ids.put(*o,module(c));',True)
+create('RenderPass','pass(d,c,*o);',True)
+wrap('CreateRenderPass2','VkDevice d,const VkRenderPassCreateInfo2 *c,const VkAllocationCallbacks *a,VkRenderPass *o','pass(d,c,*o);','','VkResult',True)
+wrap('CreateGraphicsPipelines','VkDevice d,VkPipelineCache pc,u32 n,const VkGraphicsPipelineCreateInfo *ci,const VkAllocationCallbacks *a,VkPipeline *o','for(u32 i=0;i<n;i++)pipe(ci[i],o[i]);','','VkResult',True)
+for kind,table,existing in [('Image','images',True),('ImageView','views',True),('ShaderModule','ids',True),('Pipeline','pipelines',False),('Framebuffer','framebuffers',False),('Buffer','sizes',False),('Sampler','samplers',False)]:drop(kind,table,existing)
+wrap('DestroyRenderPass','VkDevice d,VkRenderPass x,const VkAllocationCallbacks *a','','removePass(d,x);',orig=True)
+wrap('DestroyDevice','VkDevice d,const VkAllocationCallbacks *a','','closeLane(d);',orig=True)
+wrap('UpdateDescriptorSets','VkDevice d,u32 n,const VkWriteDescriptorSet *w,u32 k,const VkCopyDescriptorSet *b','','update(n,w);for(u32 j=0;j<k;j++)descriptors.erase(b[j].dstSet);',orig=True)
+wrap('AllocateDescriptorSets','VkDevice d,const VkDescriptorSetAllocateInfo *c,VkDescriptorSet *o','for(u32 i=0;i<c->descriptorSetCount;i++)descriptors.erase(o[i]);','','VkResult')
+wrap('FreeDescriptorSets','VkDevice d,VkDescriptorPool p,u32 n,const VkDescriptorSet *s','for(u32 i=0;i<n;i++)descriptors.erase(s[i]);','','VkResult')
+wrap('CmdEndRenderPass','VkCommandBuffer c')
+wrap('CmdPipelineBarrier','VkCommandBuffer c,VkPipelineStageFlags a,VkPipelineStageFlags b,VkDependencyFlags flags,u32 nm,const VkMemoryBarrier *m,u32 nb,const VkBufferMemoryBarrier *buf,u32 ni,const VkImageMemoryBarrier *im')
+wrap('CmdBindVertexBuffers','VkCommandBuffer c,u32 f,u32 n,const VkBuffer *b,const VkDeviceSize *o','if(!f&&n){auto q=states.read(c);q.vertex=b[0];q.offset=o[0];states.put(c,q);}')
+wrap('CmdBindDescriptorSets','VkCommandBuffer c,VkPipelineBindPoint b,VkPipelineLayout l,u32 s,u32 n,const VkDescriptorSet *a,u32 nd,const u32 *dyn','if(!b&&s<4){auto q=states.read(c);for(u32 j=0;j<n&&s+j<4;j++)q.sets[s+j]=nd?VK_NULL_HANDLE:a[j];states.put(c,q);}')
+wrap('BeginCommandBuffer','VkCommandBuffer c,const VkCommandBufferBeginInfo *b','states.put(c,{});','tape::discard(c);','VkResult',True)
+wrap('FreeCommandBuffers','VkDevice d,VkCommandPool p,u32 n,const VkCommandBuffer *b','','for(u32 i=0;i<n;i++){tape::discard(b[i]);states.erase(b[i]);}')
+wrap('EndCommandBuffer','VkCommandBuffer c','','tape::cancel(c);states.erase(c);','VkResult',True)
+for end,info in [('','VkSubpassContents s'),('2','const VkSubpassBeginInfo *s')]:
+    wrap('CmdBeginRenderPass'+end,'VkCommandBuffer c,const VkRenderPassBeginInfo *b,'+info,'auto q=states.read(c);q.eligible=!b->pNext&&'+('s==VK_SUBPASS_CONTENTS_INLINE' if not end else 's->contents==VK_SUBPASS_CONTENTS_INLINE')+';states.put(c,q);',orig=True)
+wrap('CmdDraw','VkCommandBuffer c,u32 v,u32 n,u32 f,u32 i','','if(draw(c,v,n,f,i))return;tape::cancel(c);',orig='#include "vk_stats.hpp"' in src)
+wrap('CmdDrawIndexed','VkCommandBuffer c,u32 n,u32 i,u32 f,int o,u32 first','','auto q=states.read(c);q.eligible=false;states.put(c,q);',orig='#include "vk_stats.hpp"' in src)
+# Keep the existing entrypoint names, including KHR aliases, intact.
+macros='\n'.join('#define x_'+n+' hrBefore'+n[2:] for orig,n,_ in functions if orig)
+undo='\n'.join('#undef x_'+n for orig,n,_ in functions if orig)
+defs='\n'.join(f.replace('{','{using namespace vdraw;',1) for _,_,f in functions)
+if profile:defs='#include "draw_profile.hpp"\n'+defs
+src='#include <stdarg.h>\n'+macros+'\n'+src
+src=src.replace(marker,undo+'\n#include "vk_draw.hpp"\n'+defs+'\n'+marker+''.join(entries))
+(folder/'draw.cc').write_text(guard_commands(src))

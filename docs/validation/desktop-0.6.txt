@@ -1,0 +1,116 @@
+sample-15   diagnostic --audio
+desktop.log
+   3  LINUX network_devices=0 eth0=0
+  26  DISPLAY connected 1536x960 at 90 Hz, 160 dpi
+  34  AUDIO open rate=48000 channels=2 fmt=4 period=960
+  49  AUDIO Mac rendered nonzero PCM
+  66  SESSION boot complete
+  69  AUDIO close rendered=345600 framesInNonzeroBlocks=173760
+ 100  AUDIO open rate=48000 channels=2 fmt=4 period=960
+ 101  AUDIO Mac rendered nonzero PCM
+ 102  OHOS AUDIO pause frames=35664
+ 103  OHOS AUDIO stop frames=35664
+ 104  AUDIOPROBE exit=0
+ 106  AUDIO close rendered=231360 framesInNonzeroBlocks=41280
+ 114  SHUTDOWN harmony=1
+ 115  SHUTDOWN unmounted=1
+ 116  [   30.877488] reboot: Power down
+offline.log
+   3  LINUX network_devices=0 eth0=0
+  25  DISPLAY connected 1536x960 at 90 Hz, 160 dpi
+  47  AUDIO open rate=48000 channels=2 fmt=4 period=960
+  48  AUDIO Mac rendered nonzero PCM
+  64  SESSION boot complete
+  66  AUDIO close rendered=340800 framesInNonzeroBlocks=174720
+  94  SHUTDOWN harmony=1
+  95  SHUTDOWN unmounted=1
+  96  [   28.655514] reboot: Power down
+session-test stdout
+PASS Mac mixer received two 480 Hz pulses with a silence between them
+PASS marker read on cold boot
+PASS: published two generations, offline cold restart and rejected invalid image
+
+sample-16   ordinary --playback
+desktop.log
+   3  LINUX network_devices=0 eth0=0
+  26  DISPLAY connected 3024x1900 at 120 Hz, 304 dpi
+  48  AUDIO open rate=48000 channels=2 fmt=4 period=960
+  49  AUDIO Mac rendered nonzero PCM
+  62  SESSION boot complete
+  66  AUDIO close rendered=341760 framesInNonzeroBlocks=173760
+ 102  SHUTDOWN harmony=1
+ 103  SHUTDOWN unmounted=1
+ 104  [   29.267880] reboot: Power down
+offline.log
+   3  LINUX network_devices=0 eth0=0
+  25  DISPLAY connected 3024x1900 at 120 Hz, 304 dpi
+  47  AUDIO open rate=48000 channels=2 fmt=4 period=960
+  48  AUDIO Mac rendered nonzero PCM
+  61  SESSION boot complete
+  63  AUDIO close rendered=340800 framesInNonzeroBlocks=173760
+  90  SHUTDOWN harmony=1
+  91  SHUTDOWN unmounted=1
+  92  [   28.790697] reboot: Power down
+session-test stdout
+PASS marker read on cold boot
+PASS: published two generations, offline cold restart and rejected invalid image
+
+sample-17   ordinary --offline
+desktop.log
+   3  LINUX network_devices=0 eth0=0
+  26  DISPLAY connected 1280x720 at 30 Hz, 160 dpi
+  61  SESSION boot complete
+ 100  SHUTDOWN harmony=1
+ 101  SHUTDOWN unmounted=1
+ 102  [   29.169010] reboot: Power down
+offline.log
+   3  LINUX network_devices=0 eth0=0
+  25  DISPLAY connected 1280x720 at 30 Hz, 160 dpi
+  59  SESSION boot complete
+  86  SHUTDOWN harmony=1
+  87  SHUTDOWN unmounted=1
+  88  [   28.519016] reboot: Power down
+session-test stdout
+PASS marker read on cold boot
+PASS: published two generations, offline cold restart and rejected invalid image
+
+sample-18   earlier diagnostic --audio (before layer opacity change)
+desktop.log
+   3  LINUX network_devices=0 eth0=0
+  26  DISPLAY connected 1536x960 at 60 Hz, 160 dpi
+  34  AUDIO open rate=48000 channels=2 fmt=4 period=960
+  49  AUDIO Mac rendered nonzero PCM
+  66  SESSION boot complete
+  67  AUDIO close rendered=344640 framesInNonzeroBlocks=173760
+  99  AUDIO open rate=48000 channels=2 fmt=4 period=960
+ 100  AUDIO Mac rendered nonzero PCM
+ 101  OHOS AUDIO pause frames=35664
+ 103  OHOS AUDIO stop frames=35664
+ 104  AUDIOPROBE exit=0
+ 106  AUDIO close rendered=231360 framesInNonzeroBlocks=41280
+ 114  SHUTDOWN harmony=1
+ 115  SHUTDOWN unmounted=1
+ 116  [   31.181856] reboot: Power down
+offline.log
+   3  LINUX network_devices=0 eth0=0
+  25  DISPLAY connected 1536x960 at 60 Hz, 160 dpi
+  47  AUDIO open rate=48000 channels=2 fmt=4 period=960
+  48  AUDIO Mac rendered nonzero PCM
+  64  SESSION boot complete
+  66  AUDIO close rendered=347520 framesInNonzeroBlocks=173760
+  93  SHUTDOWN harmony=1
+  94  SHUTDOWN unmounted=1
+  95  [   28.636010] reboot: Power down
+
+host tests
+PASS absolute coordinate coverage, edges and 156000 deltas
+PASS refresh selection, RGBX, premultiplied RGBA and global opacity
+PASS audio samples
+
+0.6 window — selected UI observations translated from Simplified Chinese. No changes applied.
+Virtual Machine > Play Audio Through Mac
+Display > Target Refresh Rate > 30 Hz / 60 Hz / 90 Hz / 120 Hz
+Custom resolution  Width 1512  Height 982  Output 3024 × 1964 pixels
+Width 1513  Enter an even width and height within the allowed range.  Apply disabled.
+Width 2048  Doubling the dimensions would exceed the limit. Retina will be turned off.
+After Cancel  Local instance  ·  Save on shutdown and keep the previous save  ·  NAT network  ·  3024 × 1964 Retina  ·  Target 30 Hz

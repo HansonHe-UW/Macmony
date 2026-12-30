@@ -1,0 +1,129 @@
+HarmonyRunner 0.7.4 / Apple GPU / 1512x950 / MetalFX / no NIC
+Selected serial lines, cumulative counters. Repeated tails counted once.
+sample-01
+pace.log:482 VKDRAW 543 render_service BATCH check=3 steps=7 samples=297856 rgb=46485 max=5 over2=1620 gpuUs=200 totalUs=3365
+pace.log:501 VKDRAW 543 render_service BATCH IO packets=128 steps=825 failed=125 sent=71914384 received=20452392 kept=19774796 omitted=0 waitUs=808781
+sample-02
+pace.log:594 VKDRAW 582 render_service BATCH IO packets=128 steps=829 failed=0 sent=75229840 received=21449416 kept=20797308 omitted=0 waitUs=2036020
+sample-03 desktop.log
+desktop.log:1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+desktop.log:3 LINUX network_devices=0 eth0=0
+desktop.log:51 METAL compare frame=13 pixels=1436400 different=0 visible=137668
+desktop.log:74 SESSION boot complete
+desktop.log:181 VKDRAW 552 render_service BATCH check=128 steps=6 samples=48600 rgb=36163 max=2 over2=0 gpuUs=1356 totalUs=2199
+desktop.log:182 VKDRAW 552 render_service BATCH CACHE texture=31 skipped=12898560 result=0 resultBytes=0
+desktop.log:183 VKDRAW 552 render_service BATCH IO packets=128 steps=828 failed=0 sent=61512400 received=21200160 kept=20541680 omitted=0 waitUs=2005298
+desktop.log:202 SHUTDOWN unmounted=1
+desktop.log:203 [   28.859407] reboot: Power down
+sample-03 offline.log
+offline.log:1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+offline.log:3 LINUX network_devices=0 eth0=0
+offline.log:50 METAL compare frame=13 pixels=1436400 different=0 visible=196897
+offline.log:78 SESSION boot complete
+offline.log:177 VKDRAW 524 render_service BATCH check=128 steps=6 samples=48600 rgb=36152 max=2 over2=0 gpuUs=1355 totalUs=2066
+offline.log:178 VKDRAW 524 render_service BATCH CACHE texture=24 skipped=7147200 result=0 resultBytes=0
+offline.log:179 VKDRAW 524 render_service BATCH IO packets=128 steps=826 failed=0 sent=65626000 received=20701648 kept=20030424 omitted=0 waitUs=1100487
+offline.log:198 SHUTDOWN unmounted=1
+offline.log:199 [   28.665578] reboot: Power down
+sample-04 desktop.log
+desktop.log:1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+desktop.log:3 LINUX network_devices=0 eth0=0
+desktop.log:51 METAL compare frame=13 pixels=1436400 different=0 visible=144984
+desktop.log:81 SESSION boot complete
+desktop.log:120 VKDRAW 553 render_service BATCH check=5 steps=7 samples=297856 rgb=37139 max=2 over2=0 gpuUs=718 totalUs=3202
+desktop.log:129 VKDRAW 553 render_service BATCH Apple batches=1 draws=7 steps=7 mask=78 gpuUs=3214 totalUs=27141
+desktop.log:131 VKDRAW 553 render_service BATCH Apple batches=2 draws=13 steps=6 mask=30 gpuUs=1427 totalUs=2625
+desktop.log:198 VKDRAW 553 render_service BATCH CACHE texture=48 skipped=13487040 result=0 resultBytes=0
+desktop.log:199 VKDRAW 553 render_service BATCH IO packets=200 steps=1286 failed=0 sent=96523408 received=13484816 kept=30104008 omitted=17695200 waitUs=1688348
+desktop.log:217 SHUTDOWN unmounted=1
+desktop.log:218 [   28.785157] reboot: Power down
+sample-04 offline.log
+offline.log:1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+offline.log:3 LINUX network_devices=0 eth0=0
+offline.log:50 METAL compare frame=13 pixels=1436400 different=0 visible=220287
+offline.log:84 SESSION boot complete
+offline.log:82 VKDRAW 553 render_service BATCH check=3 steps=7 samples=297856 rgb=36868 max=2 over2=0 gpuUs=721 totalUs=19984
+offline.log:122 VKDRAW 553 render_service BATCH Apple batches=1 draws=7 steps=7 mask=78 gpuUs=716 totalUs=7006
+offline.log:124 VKDRAW 553 render_service BATCH Apple batches=2 draws=13 steps=6 mask=30 gpuUs=1352 totalUs=2325
+offline.log:188 VKDRAW 553 render_service BATCH CACHE texture=36 skipped=10317120 result=0 resultBytes=0
+offline.log:189 VKDRAW 553 render_service BATCH IO packets=128 steps=822 failed=0 sent=59194896 received=8781264 kept=19007912 omitted=10923360 waitUs=826721
+offline.log:211 SHUTDOWN unmounted=1
+offline.log:212 [   28.451104] reboot: Power down
+Testing temporary instance sample-03
+PASS marker read on cold boot
+PASS: published two generations, offline cold restart and rejected invalid image
+Testing temporary instance sample-04
+VKDRAW Apple GPU draws=63 batches=9 passes=7 gpuUs=3214 captured=true
+PASS marker read on cold boot
+PASS: published two generations, offline cold restart and rejected invalid image
+check_pacing.py / HR_WORKERS=4 HR_HZ=120 HR_VK_EFFECTS=1 HR_HUD_TEST=1
+sample-05
+transition frames=76 spanMs=1381.7 medianUs=16075 p95Us=30041 maxUs=78970 over50ms=2 ackMedianUs=1082 ackP95Us=3145
+motion frames=592 spanMs=9988.7 medianUs=16892 p95Us=17938 maxUs=66749 over50ms=1 ackMedianUs=1076 ackP95Us=2237
+hud frames=592 spanMs=9973.0 medianUs=16929 p95Us=17971 maxUs=19417 over50ms=0 ackMedianUs=1027 ackP95Us=2413
+FLOW mode=3 draw=25728 eligible=1835 tiny=1752 limited=59 check=4 offered=20 returned=20
+pace.log:1510 VKEFFECT cache hits=64 misses=35 skippedBytes=2107136
+sample-06
+transition frames=76 spanMs=1226.0 medianUs=16038 p95Us=24278 maxUs=30121 over50ms=0 ackMedianUs=1072 ackP95Us=3959
+motion frames=612 spanMs=9971.8 medianUs=16189 p95Us=17291 maxUs=27926 over50ms=0 ackMedianUs=1096 ackP95Us=2881
+hud frames=613 spanMs=9988.1 medianUs=16160 p95Us=17507 maxUs=21309 over50ms=0 ackMedianUs=1022 ackP95Us=3078
+FLOW mode=3 draw=28288 eligible=1987 tiny=1891 limited=72 check=4 offered=20 returned=19
+pace.log:1635 VKEFFECT cache hits=128 misses=24 skippedBytes=3285760
+sample-07
+transition frames=76 spanMs=1520.1 medianUs=15749 p95Us=48909 maxUs=122823 over50ms=2 ackMedianUs=1098 ackP95Us=5913
+motion frames=612 spanMs=9996.3 medianUs=16217 p95Us=17523 maxUs=63652 over50ms=1 ackMedianUs=1089 ackP95Us=2841
+hud frames=612 spanMs=9979.9 medianUs=16175 p95Us=18264 maxUs=29196 over50ms=0 ackMedianUs=1035 ackP95Us=2899
+FLOW mode=3 draw=27904 eligible=1935 tiny=1853 limited=58 check=4 offered=20 returned=20
+pace.log:1602 VKEFFECT cache hits=64 misses=35 skippedBytes=2071424
+sample-08
+transition frames=76 spanMs=1928.0 medianUs=14932 p95Us=95708 maxUs=270378 over50ms=8 ackMedianUs=1258 ackP95Us=6145
+motion frames=585 spanMs=9986.1 medianUs=16721 p95Us=17496 maxUs=106433 over50ms=5 ackMedianUs=1091 ackP95Us=2672
+hud frames=602 spanMs=9985.6 medianUs=16690 p95Us=18056 maxUs=40334 over50ms=0 ackMedianUs=1028 ackP95Us=2510
+FLOW mode=4 draw=25088 eligible=1789 tiny=0 limited=20 check=76 offered=1693 returned=1417
+render_service BATCH IO packets=200 steps=1281 failed=0 sent=94423616 received=12935736 kept=28805868 omitted=16974000 waitUs=2508450
+pace.log:1518 VKDRAW 577 render_service BATCH CACHE texture=52 skipped=11583360 result=0 resultBytes=0
+pace.log:1525 VKDRAW 577 render_service BATCH Apple batches=200 draws=1276 steps=6 mask=30 gpuUs=3023 totalUs=3574
+sample-09
+transition frames=76 spanMs=1531.0 medianUs=14776 p95Us=80130 maxUs=106453 over50ms=5 ackMedianUs=1086 ackP95Us=5075
+motion frames=617 spanMs=9991.0 medianUs=16132 p95Us=17316 maxUs=18874 over50ms=0 ackMedianUs=1075 ackP95Us=2840
+hud frames=504 spanMs=9923.8 medianUs=15701 p95Us=71198 maxUs=116857 over50ms=35 ackMedianUs=1042 ackP95Us=2706
+FLOW mode=3 draw=25344 eligible=1621 tiny=1537 limited=67 check=4 offered=13 returned=13
+pace.log:1527 VKEFFECT pid=578 render_service Metal Gaussian job=120 size=39x8 gpuUs=251 totalUs=435
+sample-10
+transition frames=76 spanMs=2128.7 medianUs=18599 p95Us=67380 maxUs=112224 over50ms=11 ackMedianUs=1023 ackP95Us=2659
+motion frames=601 spanMs=9990.5 medianUs=16726 p95Us=17607 maxUs=64430 over50ms=1 ackMedianUs=1090 ackP95Us=2545
+hud frames=601 spanMs=9974.5 medianUs=16777 p95Us=18202 maxUs=29320 over50ms=0 ackMedianUs=1033 ackP95Us=3278
+FLOW mode=3 draw=25472 eligible=1781 tiny=1695 limited=68 check=5 offered=13 returned=12
+pace.log:1475 VKEFFECT cache hits=64 misses=35 skippedBytes=2214272
+sample-11
+transition frames=76 spanMs=1922.4 medianUs=16585 p95Us=119566 maxUs=125574 over50ms=8 ackMedianUs=1082 ackP95Us=6125
+motion frames=607 spanMs=9973.0 medianUs=16122 p95Us=17560 maxUs=101331 over50ms=3 ackMedianUs=1084 ackP95Us=2662
+hud frames=612 spanMs=9990.4 medianUs=16166 p95Us=17884 maxUs=75076 over50ms=1 ackMedianUs=1032 ackP95Us=2551
+FLOW mode=4 draw=26112 eligible=1849 tiny=0 limited=41 check=82 offered=1726 returned=1425
+render_service BATCH IO packets=200 steps=1284 failed=0 sent=92128896 received=13250784 kept=29572752 omitted=17406720 waitUs=1439629
+pace.log:1551 VKDRAW 565 render_service BATCH CACHE texture=57 skipped=16268160 result=0 resultBytes=0
+pace.log:1559 VKDRAW 565 render_service BATCH Apple batches=200 draws=1278 steps=6 mask=30 gpuUs=4347 totalUs=4957
+sample-12
+transition frames=76 spanMs=1620.5 medianUs=16155 p95Us=80488 maxUs=97071 over50ms=6 ackMedianUs=1122 ackP95Us=6272
+motion frames=599 spanMs=9984.1 medianUs=16815 p95Us=17600 maxUs=67158 over50ms=1 ackMedianUs=1110 ackP95Us=1998
+hud frames=535 spanMs=9954.8 medianUs=16382 p95Us=26661 maxUs=114726 over50ms=20 ackMedianUs=984 ackP95Us=1610
+FLOW mode=4 draw=26240 eligible=1805 tiny=0 limited=53 check=76 offered=1676 returned=1658
+render_service BATCH IO packets=256 steps=1620 failed=0 sent=99663520 received=13777272 kept=30767972 omitted=18314496 waitUs=1796934
+pace.log:1580 VKDRAW 573 render_service BATCH CACHE texture=105 skipped=16555680 result=1 resultBytes=136112
+pace.log:1582 VKDRAW 573 render_service BATCH Apple batches=256 draws=1614 steps=6 mask=30 gpuUs=615 totalUs=1400
+sample-11 / complete results reused after the packet counter sample
+pace.log:1564 VKDRAW 565 render_service BATCH CACHE result=32 skipped=3962368
+Counters only / HR_VK_PROFILE=1 / not used for timing
+sample-13:1574 VKDRAW 570 render_service PROFILE at=24576 overflow=0 vs=de519a9d fs=99326a39 pair=0 calls=4272 indexed=0 six=0 first=861 instanced=4272
+sample-13:1575 VKDRAW 570 render_service PROFILE at=24576 overflow=0 vs=76d34f47 fs=c0e691a2 pair=0 calls=3256 indexed=0 six=3256 first=944 instanced=0
+sample-13:1576 VKDRAW 570 render_service PROFILE at=24576 overflow=0 vs=a88be109 fs=3aea9ef9 pair=0 calls=1867 indexed=0 six=0 first=0 instanced=0
+sample-13:1577 VKDRAW 570 render_service PROFILE at=24576 overflow=0 vs=36691fdd fs=07539f9f pair=0 calls=1623 indexed=0 six=0 first=0 instanced=0
+sample-13:1578 VKDRAW 570 render_service PROFILE at=24576 overflow=0 vs=2db3e5c3 fs=575304a7 pair=0 calls=1094 indexed=0 six=1094 first=1094 instanced=0
+sample-14 / offline temporary window
+sample-14:1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+sample-14:26 DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+sample-14:54 METAL complete frame=120 layers=1 output=3024x1900 gpuUs=276 presented=119
+sample-14:110 VKDRAW 534 render_service Apple draw pair=6 n=1 size=426x152 gpuUs=34 totalUs=1509
+sample-14:114 VKDRAW 534 render_service FLOW mode=3 draw=1664 eligible=489 tiny=455 limited=21 check=4 offered=9 returned=9
+sample-14:72 SESSION boot complete
+sample-14:80 VKEFFECT cache hits=1 misses=3 skippedBytes=40736

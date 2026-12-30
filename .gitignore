@@ -1,0 +1,36 @@
+# Local builds, dependencies and virtual machines
+/build/
+/upstream/
+/Instances/
+/Firmware/
+/.local/
+/.swiftpm/
+/.build/
+.DS_Store
+__pycache__/
+*.app/
+*.img
+*.raw
+*.qcow2
+*.dmg
+*.zip
+*.hap
+*.apk
+
+# Signing material and local configuration
+.env
+.env.*
+*.p12
+*.key
+*.pem
+*.pfx
+*.jks
+*.keystore
+
+# Raw diagnostics and frame captures
+*.log
+*.gputrace/
+*.rgba
+*.cadence.txt
+*.trace/
+*.ips

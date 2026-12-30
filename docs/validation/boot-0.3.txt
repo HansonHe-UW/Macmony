@@ -1,0 +1,20 @@
+6 vCPU / 8 GiB guest. Selected diagnostic samples. No user data.
+VM vcpus=6 memoryMiB=8192
+BINDER datagram queue before=10 after=1024
+PANEL config dpi=0 mouse=0 ppi=160.2208
+virtio-gpu: 1280 x 720 modes=35
+VIRTIO input devices=2
+VIDEO decoded 3120x2080 format=24
+VIDEO decoded 3120x2080 format=25
+VIDEO decoded 2560x1440 format=24
+BOOT 15s init kworker/R-xfsalloc init init hilogd appspawn samgr render_service allocator_host composer_host ohos.sceneboard init hilog count=299 frame=1
+SESSION boot complete
+SHADER 502 debug attached
+SHADER 502 capability=1 version=10500
+SHADER 502 capability=5302 version=10500
+SHADER 502 removed zero stride
+SHADER 502 capability=5301 version=10500
+BOOT 20s init kworker/R-xfsalloc init init hilogd appspawn samgr render_service allocator_host composer_host ohos.sceneboard init hilog count=289 frame=1
+BOOT 80s init kworker/R-xfsalloc init init hilogd appspawn samgr render_service allocator_host composer_host ohos.sceneboard count=262 frame=1
+FRAME 2101 nonblack=921600 fmt=12 flags=2 dst=1280x720 crop=1280x720
+[   88.724700] reboot: Power down

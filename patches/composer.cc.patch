@@ -1,0 +1,29 @@
+--- a/composer.cc
++++ b/composer.cc
+@@ -14,18 +14,5 @@
+ static int SW=3120,SH=2080,HZ=60,DPI=264; static pthread_mutex_t M=PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t CV=PTHREAD_COND_INITIALIZER; static bool started;
+ static Layer L[65]; static NB fb; static int fbfence=-1; static bool hasfb,use_layer; static u32 shown,nstack,stack[MAXL]; static u32 power=0,light=255; static Frame Qf[16]; static u32 qh,qt; static vblank_t vb; static void*vbd; static bool vson; static u32 vseq; static u64 frames;
+-// The service copies every fence it gets from here into its answer and leaves the original open: two a frame, so after 16384 frames the process had no
+-// file numbers left, no frame could be committed and the screen flickered between old buffers. So the fences are closed here, 16 frames after they were
+-// handed out, and only if the number still is that very fence (the kernel names it "...-SEQ").
+-struct SyncInfo { char name[32]; int status; u32 flags,n,pad; u64 p; }; static struct Given { int fd; u64 seq,at; } given[256]; static u32 gh,gt;
+-// This kernel's name is longer than the field, so the number is cut off, and a finished fence has another name altogether: by the name nothing was ever closed, and after
+-// some minutes of use the file numbers ran out.
+-// So every fence gets a mark of its own when it is handed out: the signal number of its open file (F_SETSIG), which nothing uses.
+-static int mark(u64 seq){ return 33+(int)(seq%30); }
+-static bool is_fence(int fd,u64 seq,int*status){ SyncInfo i; memset(&i,0,sizeof i); if(ioctl(fd,_IOWR('>',4,SyncInfo),&i)||fcntl(fd,11)!=mark(seq))return false; *status=i.status; return true; }
+-static void reap(){ while(gt!=gh){ Given&g=given[gt&255]; int st=0; if(gh-gt<250&&g.at+16>frames)return; if(is_fence(g.fd,g.seq,&st)){ if(!st&&gh-gt<250)return; close(g.fd); } gt++; } }
+-static int hand(u64 seq){ reap();
+-  int fd=seq_fd(seq); if(fd<0)return fd;
+-  fcntl(fd,10,mark(seq));
+-  given[gh++&255]={fd,seq,frames}; return fd; } // M is held
++static int hand(u64 seq){return seq_fd(seq);}
+ // The Android app shows the buffers themselves; the fences of the drawings go with them, nobody waits here. Its answers: a beat for every refresh and the number of the latest frame on the screen.
+ static u64 vsync_last;
+@@ -33,5 +20,5 @@
+ static void*show(void*){ pthread_mutex_lock(&M); for(;;){ while(qh==qt)pthread_cond_wait(&CV,&M); Frame f=Qf[qt&15]; pthread_mutex_unlock(&M); DMsg m; memset(&m,0,D_HEAD); m.type=D_SHOW; m.seq=f.seq; int fds[D_MAXL+1],nf=0;
+   if(f.n)for(u32 i=0;i<f.n;i++){ put(m,f.l[i],f.fences[i],fds,nf); m.l[m.n-1].over=f.over[i]; } else { PL p; memset(&p,0,sizeof p); p.nb=f.nb; p.dst[2]=SW; p.dst[3]=SH; p.crop[2]=(int)f.nb.w; p.crop[3]=(int)f.nb.h; p.alpha=255; p.flags=2; put(m,p,f.fence,fds,nf); m.l[0].over=f.over[0]; }
+-  if(!d_send(X.s,m,D_HEAD+m.n*sizeof(DLayer),fds,nf))seq_done(f.seq); for(int i=0;i<nf;i++)close(fds[i]); pthread_mutex_lock(&M); qt++; pthread_cond_broadcast(&CV); } return nullptr; }
++  if(!d_send(X.s,m,D_HEAD+m.n*sizeof(DLayer),fds,nf))_exit(61); for(int i=0;i<nf;i++)close(fds[i]); pthread_mutex_lock(&M); qt++; pthread_cond_broadcast(&CV); } return nullptr; }
+ static void tick(u64 t){ pthread_mutex_lock(&M); vsync_last=now(); auto f=vson?vb:nullptr; auto d=vbd; u32 s=++vseq; pthread_mutex_unlock(&M); if(f)f(s,t,d); }
+ static void*answers(void*){ DMsg m; while(d_recv(X.s,m,nullptr)){ if(m.type==D_VSYNC)tick(m.seq); else if(m.type==D_DONE)seq_done(m.seq); } LOG(6,"the app is gone"); for(;;){ seq_done(X.submits); usleep(100000); } return nullptr; }

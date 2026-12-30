@@ -1,0 +1,38 @@
+0.7.3 release   CLI sample-51 and live 0.7.3 preview   selected original line numbers
+desktop.log
+1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+27 DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+51 METAL compare frame=13 pixels=1436400 different=0 visible=141077
+77 SESSION boot complete
+128 VKDRAW 561 render_service Apple draw pair=6 n=1 size=426x152 gpuUs=34 totalUs=1822
+170 SHUTDOWN harmony=1
+171 SHUTDOWN unmounted=1
+172 [   30.620855] reboot: Power down
+
+offline.log
+1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+26 DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+50 METAL compare frame=13 pixels=1436400 different=0 visible=209649
+74 SESSION boot complete
+111 VKDRAW 525 render_service Apple draw pair=6 n=1 size=426x152 gpuUs=33 totalUs=1831
+150 SHUTDOWN harmony=1
+151 SHUTDOWN unmounted=1
+152 [   29.077072] reboot: Power down
+
+sample-52
+1 VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+26 DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+72 SESSION boot complete
+112 VKDRAW 551 render_service Apple draw pair=6 n=1 size=426x152 gpuUs=34 totalUs=1894
+149 METAL complete frame=480 layers=1 output=3024x1900 gpuUs=275 presented=479
+
+sample-52.cadence.txt
+3 WINDOW intervals=94 elapsedMs=2008 medianUs=16666 p95Us=33333 maxUs=66666 over50ms=2 notPresented=1
+4 WINDOW intervals=100 elapsedMs=2016 medianUs=16666 p95Us=33333 maxUs=41666 over50ms=0 notPresented=0
+9 WINDOW intervals=99 elapsedMs=2008 medianUs=16666 p95Us=66666 maxUs=116666 over50ms=6 notPresented=0
+10 WINDOW intervals=51 elapsedMs=2041 medianUs=41666 p95Us=74999 maxUs=191665 over50ms=9 notPresented=0
+34 WINDOW intervals=80 elapsedMs=2049 medianUs=24999 p95Us=33333 maxUs=233332 over50ms=3 notPresented=0
+
+session-test stdout
+PASS marker read on cold boot
+PASS: published two generations, offline cold restart and rejected invalid image

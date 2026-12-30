@@ -1,0 +1,4 @@
+HR guest: init
+[    0.102938] ext4 filesystem being mounted at /data supports timestamps until 2038-01-19 (0x7fffffff)
+msh: elf ok
+HR guest: aarch64 6.12.54-linuxkit page=4096 ipc=ok msh=42

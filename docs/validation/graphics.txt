@@ -1,0 +1,21 @@
+HR guest: init
+[    0.097670] ext4 filesystem being mounted at /data supports timestamps until 2038-01-19 (0x7fffffff)
+msh: elf ok
+HR guest: aarch64 6.12.54-linuxkit page=4096 ipc=ok msh=42
+virtio-gpu: 1280 x 720 modes=35
+Vulkan llvmpipe (LLVM 20.1.8, 128 bits) stride=2560
+VK_KHR_external_memory_fd=yes
+VK_EXT_external_memory_dma_buf=yes
+VK_EXT_image_drm_format_modifier=no
+VK_KHR_external_semaphore_fd=no
+VK_KHR_external_fence_fd=no
+VK_KHR_push_descriptor=yes
+frames=100 fd=13
+frames=200 fd=13
+frames=300 fd=13
+frames=400 fd=13
+frames=500 fd=13
+frames=600 fd=13
+renderer: descriptors 12 -> 12
+PASS display frames=600 pixels=137376000 overlay=200 delayed=1 time_ms=10312
+[   10.880789] reboot: Power down

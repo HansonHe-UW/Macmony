@@ -1,0 +1,60 @@
+sample-42
+   1  VM vcpus=6 memoryMiB=8192 adapters=1 dhcp=1
+   7  LINUX network_devices=1 eth0=1
+  59  SESSION boot complete
+  65  PANEL material actual=2
+ 294  SESSION stop requested
+ 295  [  161.770593] reboot: Power down
+
+sample-43
+   1  VM vcpus=6 memoryMiB=8192 adapters=1 dhcp=1
+   7  LINUX network_devices=1 eth0=1
+  62  SESSION boot complete
+  69  PANEL material actual=0
+ 214  SESSION stop requested
+ 215  [  109.285295] reboot: Power down
+
+sample-44
+   1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+   3  LINUX network_devices=0 eth0=0
+  55  SESSION boot complete
+  61  PANEL material actual=2
+ 351  SHUTDOWN init=43
+ 352  SHUTDOWN harmony=1
+ 353  SHUTDOWN unmounted=1
+ 354  [  224.969700] reboot: Power down
+
+sample-45
+   1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+   3  LINUX network_devices=0 eth0=0
+  55  SESSION boot complete
+  61  PANEL material actual=2
+ 173  VIRTIO drag delta=90,-2
+ 217  SHUTDOWN init=43
+ 218  SHUTDOWN harmony=1
+ 219  SHUTDOWN unmounted=1
+ 220  [  121.802160] reboot: Power down
+
+sample-46
+   1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+   3  LINUX network_devices=0 eth0=0
+  55  SESSION boot complete
+  61  PANEL material actual=2
+ 114  VIRTIO drag delta=136,43
+ 292  SESSION stop requested
+ 293  [  166.816882] reboot: Power down
+
+sample-47
+   1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+   3  LINUX network_devices=0 eth0=0
+  28  VIRTIO input focus reset
+  56  SESSION boot complete
+  63  PANEL material actual=2
+  65  PANEL partial actual=0
+  67  PANEL uni-partial actual=0
+ 131  VIRTIO drag delta=136,43
+ 149  VIRTIO input focus reset
+ 155  VIRTIO drag delta=-290,125
+ 226  VIRTIO drag delta=137,-82
+ 313  SESSION stop requested
+ 314  [  175.356167] reboot: Power down

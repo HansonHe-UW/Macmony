@@ -1,0 +1,41 @@
+Vela 0.9.9.9  sample-39
+desktop.log
+   1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+   3  LINUX network_devices=0 eth0=0
+   6  HAP staged bytes=10180746
+  58  SESSION boot complete
+  59  HAP installing
+  60  HAP rejected status=0 code=9568322 reason=signature
+  66  PANEL material actual=2
+  79  SHUTDOWN init=43
+  80  SHUTDOWN harmony=1
+  81  SHUTDOWN unmounted=1
+  82  [   28.689021] reboot: Power down
+
+Inkboard 1.0.0  sample-40
+desktop.log
+   1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+   3  LINUX network_devices=0 eth0=0
+   6  HAP staged bytes=162452
+  58  SESSION boot complete
+  59  HAP installing
+  60  HAP rejected status=0 code=9568423 reason=install
+  66  PANEL material actual=2
+  79  SHUTDOWN init=43
+  80  SHUTDOWN harmony=1
+  81  SHUTDOWN unmounted=1
+  82  [   28.463438] reboot: Power down
+
+Jidecards 26.11.15.15  sample-41
+desktop.log
+   1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+   3  LINUX network_devices=0 eth0=0
+   6  HAP staged bytes=125618465
+  56  SESSION boot complete
+  57  HAP installing
+  58  HAP rejected status=0 code=9568322 reason=signature
+  64  PANEL material actual=2
+  77  SHUTDOWN init=43
+  78  SHUTDOWN harmony=1
+  79  SHUTDOWN unmounted=1
+  80  [   28.933355] reboot: Power down

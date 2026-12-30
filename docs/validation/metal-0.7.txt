@@ -1,0 +1,61 @@
+# 0.7   Apple GPU
+CLI --metalfx  sample-23  before GUI queue fix (offscreen)
+MTL_CAPTURE_ENABLED=1 HR_SIZE=1512x950 HR_HZ=60 ./build/session-test --metalfx
+METALFX GPU readback 3024x1900 nonblack=845345
+METAL GPU=Apple GPU mode=metalFX frame=13 completed gpuUs=4127 captured=true
+METAL shared=64MiB transport=virtio
+METAL complete frame=1 layers=1 output=3024x1900 gpuUs=7194 presented=0
+METAL complete frame=2 layers=1 output=3024x1900 gpuUs=2870 presented=0
+METAL compare frame=13 pixels=1436400 different=0 visible=211304
+METAL complete frame=13 layers=1 output=3024x1900 gpuUs=4127 presented=0
+METAL complete frame=120 layers=1 output=3024x1900 gpuUs=5501 presented=0
+METAL complete frame=240 layers=1 output=3024x1900 gpuUs=2870 presented=0
+LINUX network_devices=0 eth0=0
+DISPLAY connected 1512x950 at 60 Hz, 160 dpi
+SESSION boot complete
+SHUTDOWN init=43
+SHUTDOWN harmony=1
+SHUTDOWN unmounted=1
+PASS marker read on cold boot
+METALFX GPU readback 3024x1900 nonblack=787800
+METAL GPU=Apple GPU mode=metalFX frame=13 completed gpuUs=3779 captured=false
+METAL shared=64MiB transport=virtio
+METAL complete frame=1 layers=1 output=3024x1900 gpuUs=5263 presented=0
+METAL complete frame=2 layers=1 output=3024x1900 gpuUs=2869 presented=0
+METAL compare frame=13 pixels=1436400 different=0 visible=196897
+METAL complete frame=13 layers=1 output=3024x1900 gpuUs=3779 presented=0
+METAL complete frame=120 layers=1 output=3024x1900 gpuUs=2982 presented=0
+METAL complete frame=240 layers=1 output=3024x1900 gpuUs=2870 presented=0
+LINUX network_devices=0 eth0=0
+DISPLAY connected 1512x950 at 60 Hz, 160 dpi
+SESSION boot complete
+SHUTDOWN init=43
+SHUTDOWN harmony=1
+SHUTDOWN unmounted=1
+PASS: published two generations, offline cold restart and rejected invalid image
+
+Capture labels (GPU trace)
+HarmonyOS HWC RGBA, crop and premultiplied alpha
+HarmonyOS composition + MetalFX Spatial 2x
+
+GUI sample-24  signed 0.7  --offline-preview
+1:VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+11:PANEL size 1512x950
+17:METAL shared=64MiB transport=virtio
+26:DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+52:AUDIO Mac rendered nonzero PCM
+54:METAL complete frame=120 layers=1 output=3024x1900 gpuUs=3139 presented=119
+59:METAL complete frame=240 layers=1 output=3024x1900 gpuUs=3142 presented=239
+70:SESSION boot complete
+92:METAL complete frame=360 layers=1 output=3024x1900 gpuUs=4088 presented=359
+153:DISPLAY submissions=95 elapsedMs=5000 targetHz=120
+159:METAL complete frame=600 layers=1 output=3024x1900 gpuUs=3143 presented=600
+162:DISPLAY submissions=105 elapsedMs=5000 targetHz=120
+190:METAL complete frame=720 layers=1 output=3024x1900 gpuUs=3144 presented=720
+
+MetalLayers.swift   generated 3-layer fixture
+METAL GPU=Apple GPU mode=metal frame=13 completed gpuUs=225 captured=false
+PASS metal 3 layers 921600 pixels, pitch, crop, scale, clipping, opacity, premultiplied alpha, 12 invalid packets rejected
+METALFX GPU readback 2560x1440 nonblack=3686400
+METAL GPU=Apple GPU mode=metalFX frame=13 completed gpuUs=8583 captured=false
+PASS metalFX 3 layers 921600 pixels, pitch, crop, scale, clipping, opacity, premultiplied alpha, 12 invalid packets rejected

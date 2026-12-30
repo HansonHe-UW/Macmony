@@ -1,0 +1,66 @@
+0.7.3 timing diagnostic. Guest submissions, not display FPS. Apple GPU / 6 vCPU / 8 GiB / 120 Hz target / MetalFX + Gaussian enabled / no network, audio or HAP.
+full=all compatible, off=no Vulkan draw translation, auto=small-draw cutoff and backoff. sync=wait for full frame, split=release after composition.
+transition: frames 265-340. motion and hud: middle 10 seconds. Times in microseconds except spanMs. Each scene is a separate sample in the same boot.
+All rows below recounted from local timing logs by tests/check_pacing.py. Some builds ran concurrently. No window attached.
+
+sample-25 full sync 1512x950/160
+transition frames=76 spanMs=3454.4 medianUs=27792 p95Us=120994 maxUs=972660 over50ms=11 ackMedianUs=5473 ackP95Us=7621
+motion frames=597 spanMs=9989.6 medianUs=16185 p95Us=17459 maxUs=205513 over50ms=3 ackMedianUs=3780 ackP95Us=6498
+sample-26 off sync 1512x950/160
+transition frames=76 spanMs=1769.0 medianUs=15029 p95Us=83417 maxUs=135322 over50ms=6 ackMedianUs=4032 ackP95Us=9087
+motion frames=616 spanMs=9975.1 medianUs=16098 p95Us=17294 maxUs=65923 over50ms=1 ackMedianUs=3756 ackP95Us=5700
+sample-27 off sync 1512x950/160
+transition frames=76 spanMs=1796.2 medianUs=14689 p95Us=98739 maxUs=118098 over50ms=9 ackMedianUs=5477 ackP95Us=8909
+motion frames=603 spanMs=9985.5 medianUs=16666 p95Us=17482 maxUs=64765 over50ms=1 ackMedianUs=3763 ackP95Us=5765
+sample-28 full sync 1512x950/160
+transition frames=76 spanMs=3041.0 medianUs=28801 p95Us=122844 maxUs=131180 over50ms=17 ackMedianUs=5833 ackP95Us=8936
+motion frames=596 spanMs=9994.4 medianUs=16185 p95Us=17623 maxUs=113422 over50ms=5 ackMedianUs=3756 ackP95Us=5962
+sample-29 full sync 1512x950/160
+transition frames=76 spanMs=2952.2 medianUs=28329 p95Us=120703 maxUs=126788 over50ms=13 ackMedianUs=5778 ackP95Us=11482
+motion frames=590 spanMs=9980.6 medianUs=16943 p95Us=17763 maxUs=71625 over50ms=2 ackMedianUs=3790 ackP95Us=5804
+sample-30 off sync 1512x950/160
+transition frames=76 spanMs=1351.4 medianUs=14450 p95Us=32583 maxUs=120786 over50ms=2 ackMedianUs=5734 ackP95Us=9712
+motion frames=613 spanMs=9997.1 medianUs=16216 p95Us=17333 maxUs=25605 over50ms=0 ackMedianUs=3766 ackP95Us=5827
+sample-31 auto split 1512x950/160
+transition frames=76 spanMs=1319.0 medianUs=14275 p95Us=22608 maxUs=113267 over50ms=2 ackMedianUs=1094 ackP95Us=3908
+motion frames=611 spanMs=9983.0 medianUs=16196 p95Us=17408 maxUs=63300 over50ms=1 ackMedianUs=1078 ackP95Us=2717
+FLOW mode=3 draw=5760 eligible=1336 tiny=1256 limited=67 check=6 offered=7 returned=7
+sample-32 full split 1512x950/160
+transition frames=76 spanMs=3230.4 medianUs=29162 p95Us=124087 maxUs=226161 over50ms=16 ackMedianUs=878 ackP95Us=6225
+motion frames=599 spanMs=9983.7 medianUs=16168 p95Us=17576 maxUs=115447 over50ms=5 ackMedianUs=1057 ackP95Us=2662
+FLOW mode=1 draw=4224 eligible=1203 tiny=0 limited=0 check=55 offered=1148 returned=1148
+sample-33 auto sync 1512x950/160
+transition frames=76 spanMs=1949.3 medianUs=14662 p95Us=93343 maxUs=123167 over50ms=9 ackMedianUs=5681 ackP95Us=9076
+motion frames=617 spanMs=9982.3 medianUs=16132 p95Us=17578 maxUs=27574 over50ms=0 ackMedianUs=3768 ackP95Us=5881
+FLOW mode=3 draw=4736 eligible=1291 tiny=1207 limited=69 check=5 offered=10 returned=10
+sample-34 auto split 1136x714/120
+transition frames=76 spanMs=1636.0 medianUs=14003 p95Us=109481 maxUs=114295 over50ms=7 ackMedianUs=878 ackP95Us=3279
+motion frames=597 spanMs=9977.3 medianUs=16786 p95Us=18343 maxUs=64241 over50ms=1 ackMedianUs=896 ackP95Us=1945
+FLOW mode=3 draw=5632 eligible=1362 tiny=871 limited=408 check=19 offered=64 returned=64
+sample-35 auto split 1512x950/160
+transition frames=76 spanMs=1357.5 medianUs=15283 p95Us=28810 maxUs=91573 over50ms=2 ackMedianUs=1099 ackP95Us=3071
+motion frames=595 spanMs=9989.6 medianUs=16846 p95Us=18343 maxUs=69452 over50ms=1 ackMedianUs=1049 ackP95Us=2932
+hud frames=477 spanMs=9914.0 medianUs=16424 p95Us=79511 maxUs=114686 over50ms=34 ackMedianUs=994 ackP95Us=2327
+FLOW mode=3 draw=26368 eligible=1835 tiny=1755 limited=68 check=4 offered=8 returned=8
+sample-36 full sync 1512x950/160
+transition frames=76 spanMs=2309.2 medianUs=27360 p95Us=99785 maxUs=126365 over50ms=7 ackMedianUs=5660 ackP95Us=8217
+motion frames=590 spanMs=9986.0 medianUs=16010 p95Us=17747 maxUs=282547 over50ms=5 ackMedianUs=3728 ackP95Us=6023
+hud frames=368 spanMs=9994.2 medianUs=17259 p95Us=101260 maxUs=233625 over50ms=41 ackMedianUs=3688 ackP95Us=52929
+FLOW mode=1 draw=24448 eligible=1675 tiny=0 limited=0 check=41 offered=1634 returned=1628
+sample-37 auto split 1512x950/160
+transition frames=76 spanMs=1530.3 medianUs=14304 p95Us=85211 maxUs=212918 over50ms=4 ackMedianUs=1092 ackP95Us=5960
+motion frames=614 spanMs=9974.5 medianUs=16220 p95Us=17756 maxUs=25109 over50ms=0 ackMedianUs=1080 ackP95Us=2308
+hud frames=426 spanMs=9909.4 medianUs=15725 p95Us=80036 maxUs=965637 over50ms=40 ackMedianUs=1026 ackP95Us=2158
+FLOW mode=3 draw=24192 eligible=1347 tiny=1265 limited=50 check=4 offered=28 returned=28
+sample-38 auto split 1512x950/160 partial=1
+transition frames=76 spanMs=1353.1 medianUs=14292 p95Us=56335 maxUs=102938 over50ms=4 ackMedianUs=1076 ackP95Us=5793
+motion frames=598 spanMs=9987.8 medianUs=16883 p95Us=17777 maxUs=67901 over50ms=1 ackMedianUs=1114 ackP95Us=3226
+hud frames=490 spanMs=9932.9 medianUs=16551 p95Us=72691 maxUs=116756 over50ms=31 ackMedianUs=1005 ackP95Us=2260
+FLOW mode=3 draw=24192 eligible=1403 tiny=1403 limited=0 check=0 offered=0 returned=0
+
+Unit checks
+PASS absolute coordinate coverage, edges and 156000 deltas
+PASS refresh selection, RGBX, premultiplied RGBA and global opacity
+PASS audio samples
+PASS metal 3 layers 921600 pixels, pitch, crop, scale, clipping, opacity, premultiplied alpha, 12 invalid packets rejected
+PASS metalFX 3 layers 921600 pixels, pitch, crop, scale, clipping, opacity, premultiplied alpha, 12 invalid packets rejected

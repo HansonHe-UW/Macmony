@@ -1,0 +1,28 @@
+Requesting HarmonyOS poweroff
+VM vcpus=6 memoryMiB=8192 adapters=1 dhcp=1
+[    0.050349] IP-Config: Failed to open gretap0
+[    0.050436] IP-Config: Failed to open erspan0
+[    0.433030] , OK
+LINUX network_devices=1 eth0=1
+HAP staged bytes=262148
+NETWORK source device=eth0 address=1 mask=1 route=1 pnp_dns=1
+SESSION boot complete
+HAP installing
+HAP rejected status=0 code=9568320 reason=signature
+PANEL material actual=2
+SHUTDOWN init=43
+SHUTDOWN harmony=1
+SHUTDOWN unmounted=1
+[   29.272889] reboot: Power down
+PASS marker read on cold boot
+Requesting HarmonyOS poweroff
+VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+LINUX network_devices=0 eth0=0
+NETWORK source device=eth0 address=0 mask=0 route=0 pnp_dns=0
+SESSION boot complete
+PANEL material actual=2
+SHUTDOWN init=43
+SHUTDOWN harmony=1
+SHUTDOWN unmounted=1
+[   28.692261] reboot: Power down
+PASS: published two generations, offline cold restart and rejected invalid image

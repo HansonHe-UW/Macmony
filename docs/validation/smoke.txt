@@ -1,0 +1,18 @@
+INTERRUPT: discarded lab VM after heartbeat
+Boot 0 HR1 aarch64 4096 ipc-ok msh=42 6.12.54-linuxkit in 356 ms
+read VALUE 00000000000000000000000000000001
+committed 00000000000000000000000000000002
+Powered off 0
+Boot 1 HR1 aarch64 4096 ipc-ok msh=42 6.12.54-linuxkit in 353 ms
+read VALUE 00000000000000000000000000000002
+committed 00000000000000000000000000000003
+Powered off 1
+Boot 2 HR1 aarch64 4096 ipc-ok msh=42 6.12.54-linuxkit in 362 ms
+read VALUE 00000000000000000000000000000003
+committed 00000000000000000000000000000004
+Powered off 2
+Boot 3 HR1 aarch64 4096 ipc-ok msh=42 6.12.54-linuxkit in 354 ms
+read VALUE 00000000000000000000000000000004
+DISPLAY OK 600
+Powered off 3
+PASS M0: 4 boots, 3 write / cold-read cycles

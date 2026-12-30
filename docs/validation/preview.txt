@@ -1,0 +1,40 @@
+VIRTIO input devices=2
+DISPLAY connected 1280x720 at 30 Hz
+FRAME 1 nonblack=0 fmt=12 flags=2 dst=1280x720 crop=1280x720
+DISPLAY frame=1 layers=1 unknown=0
+BUNDLES 15 s total=12 settingsData=0 scene=0 shell=0 guide=0
+BUNDLES 30 s total=31 settingsData=1 scene=0 shell=0 guide=0
+BUNDLES 45 s total=39 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 60 s total=39 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 75 s total=39 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 90 s total=39 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 105 s total=39 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 120 s total=39 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 135 s total=52 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 150 s total=90 settingsData=1 scene=1 shell=0 guide=0
+BUNDLES 165 s total=175 settingsData=1 scene=1 shell=1 guide=1
+BUNDLES 180 s total=175 settingsData=1 scene=1 shell=1 guide=1
+BUNDLES 195 s total=175 settingsData=1 scene=1 shell=1 guide=1
+BUNDLES 210 s total=175 settingsData=1 scene=1 shell=1 guide=1
+bootevent.samgr.ready
+bootevent.hdf_devmgr.ready
+bootevent.param_watcher.started
+bootevent.huksService.ready
+bootevent.concurrentTaskService.ready
+bootevent.renderservice.ready
+bootevent.netmanager.ready
+bootevent.composer_host.ready
+bootevent.useriam.fwkready
+bootevent.avsessionservice.ready
+bootevent.renderservice.ready
+bootevent.appspawn.started
+bootevent.netsysnative.ready
+bootevent.powermgr.ready
+bootevent.bootanimation.ready
+bootevent.appfwk.ready
+bootevent.bootanimation.started
+bootevent.bootanimation.finished
+bootevent.bms.main.bundles.ready
+bootevent.account.ready
+SVC 6>[pid=1][PLUGIN][INFO][reboot.c:156]DoRebootPanic panic caused by reboot.panic: reboot,panic:SceneBoard exits 4times in 240000ms
+[  393.976570] reboot: Power down

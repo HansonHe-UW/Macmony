@@ -1,0 +1,17 @@
+MATCH HAD-W24 7.0.0.105 compressed=11953776925
+PARTITION updater_ramdisk_a bytes=33554432 sha256=match
+PARTITION system bytes=5011460096 sha256=match
+PARTITION chip_prod bytes=310063104 sha256=match
+PARTITION sys_prod bytes=10240393216 sha256=match
+PARTITION vendor bytes=462651392 sha256=match
+PARTITION cust bytes=6332416 sha256=match
+ADAPT overlay
+INSTANCE verified model=HAD-W24 version=7.0.0.105 SP10
+COMMIT OK
+
+Independent check after cold boot:
+HR guest: init
+msh: elf ok
+HR guest: aarch64 6.12.54-linuxkit page=4096 ipc=ok msh=42
+INSTANCE verified model=HAD-W24 version=7.0.0.105 SP10
+[    0.705190] reboot: Power down

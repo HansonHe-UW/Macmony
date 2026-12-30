@@ -1,0 +1,73 @@
+0.7.2 Apple GPU. CLI sample-19. Original serial line numbers at left.
+desktop.log
+1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+27  DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+69  SESSION boot complete
+119  VKDRAW 530 render_service compare pair=2 n=5 size=27x16 rgb=271 max=1 over2=0 gpuUs=31 totalUs=660
+153  VKDRAW 530 render_service compare pair=6 n=3 size=426x152 rgb=83218 max=0 over2=0 gpuUs=31 totalUs=1583
+182  VKDRAW 530 render_service compare pair=3 n=7 size=45x45 rgb=6075 max=0 over2=0 gpuUs=247 totalUs=586
+183  VKDRAW 530 render_service Apple draw pair=3 n=128 size=27x16 gpuUs=98 totalUs=300
+184  VKDRAW 530 render_service Apple draw pair=2 n=64 size=27x16 gpuUs=27 totalUs=308
+185  VKDRAW 530 render_service Apple draw pair=6 n=64 size=426x152 gpuUs=38 totalUs=1995
+186  VKDRAW 530 render_service compare pair=1 n=26 size=45x45 rgb=6075 max=2 over2=0 gpuUs=26 totalUs=315
+187  VKDRAW 530 render_service Apple draw pair=1 n=750 size=160x92 gpuUs=40 totalUs=1385
+203  SHUTDOWN harmony=1
+204  SHUTDOWN unmounted=1
+minimum total 1006 by pair {'1': 750, '3': 128, '2': 64, '6': 64}
+
+offline.log
+1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+26  DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+83  VKDRAW 541 render_service compare pair=2 n=2 size=27x16 rgb=253 max=1 over2=0 gpuUs=31 totalUs=713
+85  VKDRAW 541 render_service compare pair=5 n=2 size=426x152 rgb=86588 max=1 over2=0 gpuUs=32 totalUs=1674
+86  SESSION boot complete
+144  VKDRAW 541 render_service Apple draw pair=6 n=32 size=426x152 gpuUs=36 totalUs=1694
+148  VKDRAW 541 render_service Apple draw pair=1 n=512 size=45x45 gpuUs=34 totalUs=434
+151  VKDRAW 541 render_service Apple draw pair=3 n=128 size=45x45 gpuUs=248 totalUs=522
+152  VKDRAW 541 render_service Apple draw pair=2 n=64 size=27x16 gpuUs=27 totalUs=355
+164  VKDRAW 541 render_service compare pair=6 n=3 size=426x152 rgb=74262 max=0 over2=0 gpuUs=963 totalUs=2275
+191  VKDRAW 541 render_service compare pair=1 n=10 size=45x45 rgb=6075 max=2 over2=0 gpuUs=30 totalUs=539
+192  VKDRAW 541 render_service compare pair=3 n=5 size=45x45 rgb=6075 max=0 over2=0 gpuUs=252 totalUs=696
+210  SHUTDOWN harmony=1
+211  SHUTDOWN unmounted=1
+minimum total 736 by pair {'1': 512, '2': 64, '3': 128, '6': 32}
+
+sample-20
+1  VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+26  DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+72  SESSION boot complete
+137  METAL complete frame=360 layers=1 output=3024x1900 gpuUs=3145 presented=360
+140  VKDRAW 544 render_service compare pair=2 n=5 size=27x16 rgb=289 max=2 over2=0 gpuUs=27 totalUs=313
+146  VKDRAW 544 render_service compare pair=6 n=3 size=426x152 rgb=91597 max=0 over2=0 gpuUs=34 totalUs=1576
+168  VKDRAW 544 render_service Apple draw pair=2 n=32 size=27x16 gpuUs=27 totalUs=302
+170  VKDRAW 544 render_service Apple draw pair=6 n=32 size=426x152 gpuUs=34 totalUs=1847
+176  VKDRAW 544 render_service Apple draw pair=3 n=128 size=45x45 gpuUs=249 totalUs=454
+281  VKDRAW 544 render_service Apple draw pair=1 n=1500 size=378x17 gpuUs=212 totalUs=10931
+366  VKDRAW 544 render_service compare pair=3 n=7 size=27x16 rgb=347 max=0 over2=0 gpuUs=98 totalUs=300
+368  VKDRAW 544 render_service compare pair=5 n=3 size=432x154 rgb=63823 max=2 over2=0 gpuUs=34 totalUs=1613
+381  VKDRAW 544 render_service compare pair=1 n=33 size=378x17 rgb=18738 max=2 over2=0 gpuUs=26 totalUs=391
+minimum total 1692 by pair {'1': 1500, '3': 128, '2': 32, '6': 32}
+
+earlier diagnostics
+sample-21 217 VKDRAW 550 render_service compare pair=4 n=64 size=424x24 rgb=21300 max=5 over2=165 gpuUs=25 totalUs=429
+sample-22 79 VKDRAW 546 render_service compare pair=3 n=4 size=1512x950 rgb=200885 max=4 over2=144 gpuUs=228 totalUs=17278
+sample-22 85 VKDRAW 546 render_service compare pair=3 n=10 size=1512x950 rgb=673334 max=15 over2=1519 gpuUs=228 totalUs=37090
+
+Host stdout, sample-19
+VKDRAW translated SPIR-V pair=1 GPU=Apple GPU
+VKDRAW translated SPIR-V pair=2 GPU=Apple GPU
+VKDRAW translated SPIR-V pair=3 GPU=Apple GPU
+VKDRAW translated SPIR-V pair=5 GPU=Apple GPU
+VKDRAW Apple GPU completed=31 pipeline=1 src=640x366 dst=160x92 gpuUs=44 captured=true
+VKDRAW translated SPIR-V pair=6 GPU=Apple GPU
+PASS marker read on cold boot
+VKDRAW translated SPIR-V pair=1 GPU=Apple GPU
+VKDRAW translated SPIR-V pair=2 GPU=Apple GPU
+VKDRAW translated SPIR-V pair=3 GPU=Apple GPU
+VKDRAW translated SPIR-V pair=5 GPU=Apple GPU
+VKDRAW translated SPIR-V pair=6 GPU=Apple GPU
+PASS: published two generations, offline cold restart and rejected invalid image
+
+sample-19 capture labels
+Vulkan triangle list / translated vertex + fragment
+HarmonyOS vkCmdDraw → Metal 1

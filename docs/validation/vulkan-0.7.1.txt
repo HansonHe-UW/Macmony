@@ -1,0 +1,79 @@
+# 0.7.1   Apple GPU   guest counters and Metal blur experiment
+sample-48/desktop.log
+27:DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+51:METAL compare frame=13 pixels=1436400 different=0 visible=210957
+74:SESSION boot complete
+128:VKSTAT pid=535 render_service lp=1 submit=350 pass=2571 draw=3921 indexed=195 dispatch=0 blit=25 copy=339 clear=0 blur=80 shader=70 pipelines=35
+137:SHUTDOWN harmony=1
+138:SHUTDOWN unmounted=1
+sample-49/desktop.log
+27:DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+51:METAL compare frame=13 pixels=1436400 different=0 visible=141077
+76:SESSION boot complete
+92:VKEFFECT pid=573 render_service connected job=0 size=0x0 gpuUs=0 totalUs=0
+93:VKCHECK job=1 samples=10176 nonzeroRGB=0 maxErrorPPM=0 overTolerance=0
+95:VKCHECK job=2 samples=10176 nonzeroRGB=0 maxErrorPPM=0 overTolerance=0
+139:VKSTAT pid=573 render_service lp=4 submit=350 pass=1842 draw=3179 indexed=175 dispatch=0 blit=25 copy=227 clear=0 blur=46 shader=66 pipelines=33
+143:VKEFFECT pid=573 render_service connected job=0 size=0x0 gpuUs=0 totalUs=0
+150:VKCHECK job=40 samples=10176 nonzeroRGB=0 maxErrorPPM=0 overTolerance=0
+151:VKEFFECT pid=573 render_service Metal Gaussian job=40 size=212x12 gpuUs=31 totalUs=715
+152:VKCHECK job=80 samples=10176 nonzeroRGB=828 maxErrorPPM=0 overTolerance=0
+153:VKEFFECT pid=573 render_service Metal Gaussian job=80 size=212x12 gpuUs=31 totalUs=848
+162:SHUTDOWN harmony=1
+163:SHUTDOWN unmounted=1
+sample-49/offline.log
+26:DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+49:METAL compare frame=13 pixels=1436400 different=0 visible=141077
+76:SESSION boot complete
+89:VKEFFECT pid=526 render_service connected job=0 size=0x0 gpuUs=0 totalUs=0
+90:VKCHECK job=1 samples=10176 nonzeroRGB=0 maxErrorPPM=0 overTolerance=0
+92:VKCHECK job=2 samples=10176 nonzeroRGB=0 maxErrorPPM=0 overTolerance=0
+128:VKSTAT pid=526 render_service lp=4 submit=350 pass=1595 draw=2565 indexed=133 dispatch=0 blit=25 copy=190 clear=0 blur=41 shader=66 pipelines=33
+132:VKEFFECT pid=526 render_service connected job=0 size=0x0 gpuUs=0 totalUs=0
+139:VKCHECK job=40 samples=10176 nonzeroRGB=0 maxErrorPPM=0 overTolerance=0
+140:VKEFFECT pid=526 render_service Metal Gaussian job=40 size=212x12 gpuUs=30 totalUs=732
+149:SHUTDOWN harmony=1
+150:SHUTDOWN unmounted=1
+
+Host stdout, sample-49
+VKEFFECT GPU=Apple GPU completed=1 size=212x12 gpuUs=31
+VKEFFECT GPU=Apple GPU completed=2 size=212x12 gpuUs=31
+VKEFFECT GPU=Apple GPU completed=3 size=212x12 gpuUs=31
+VKEFFECT GPU=Apple GPU completed=80 size=212x12 gpuUs=31
+PASS marker read on cold boot
+VKEFFECT GPU=Apple GPU completed=1 size=212x12 gpuUs=686
+VKEFFECT GPU=Apple GPU completed=2 size=212x12 gpuUs=17
+VKEFFECT GPU=Apple GPU completed=3 size=212x12 gpuUs=30
+PASS: published two generations, offline cold restart and rejected invalid image
+
+GUI sample-50   0.7.1  --offline-preview
+1:VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+11:PANEL size 1512x950
+17:METAL shared=64MiB transport=virtio
+26:DISPLAY connected 1512x950 at 120 Hz, 160 dpi
+52:AUDIO Mac rendered nonzero PCM
+54:METAL complete frame=120 layers=1 output=3024x1900 gpuUs=3140 presented=119
+69:SESSION boot complete
+97:METAL complete frame=360 layers=1 output=3024x1900 gpuUs=3148 presented=359
+106:VKEFFECT pid=547 render_service Metal Gaussian job=40 size=212x12 gpuUs=31 totalUs=48050
+107:VKEFFECT pid=547 render_service Metal Gaussian job=80 size=212x12 gpuUs=31 totalUs=352
+154:METAL complete frame=720 layers=1 output=3024x1900 gpuUs=4002 presented=719
+176:VKEFFECT pid=547 render_service Metal Gaussian job=120 size=35x97 gpuUs=403 totalUs=794
+177:VKEFFECT pid=547 render_service Metal Gaussian job=160 size=140x16 gpuUs=29 totalUs=714
+
+Host capability probe only, Android SDK emulator MoltenVK, not used by 0.7.1
+GPU Apple GPU Vulkan 1.1.323
+VK_EXT_external_memory_host=1
+VK_KHR_external_memory_fd=0
+VK_EXT_external_memory_dma_buf=0
+VK_EXT_image_drm_format_modifier=0
+VK_KHR_push_descriptor=1
+VK_EXT_rasterization_order_attachment_access=0
+VK_KHR_portability_subset=1
+VK_EXT_metal_objects=1
+VK_KHR_external_semaphore_fd=0
+VK_KHR_external_fence_fd=0
+VK_KHR_sampler_ycbcr_conversion=1
+VK_EXT_host_image_copy=1
+VK_KHR_synchronization2=1
+VK_KHR_timeline_semaphore=1

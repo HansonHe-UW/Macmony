@@ -1,0 +1,37 @@
+HR guest: init
+msh: elf ok
+HR guest: aarch64 6.12.54-linuxkit page=4096 ipc=ok msh=42
+BEGIN dynamic ELF
+ELF main reached
+Guest working directory: /
+END result=0
+BEGIN /system/lib64/libvulkan.so
+ELF main reached
+Guest working directory: /
+dlopen ok: /system/lib64/libvulkan.so
+END result=0
+BEGIN /usr/lib/libhr-lavapipe.so
+ELF main reached
+Guest working directory: /
+dlopen ok: /usr/lib/libhr-lavapipe.so
+END result=0
+BEGIN /vendor/lib64/passthrough/vulkan.msh.so direct
+ELF main reached
+Guest working directory: /
+dlopen ok: /vendor/lib64/passthrough/vulkan.msh.so
+GPU llvmpipe (LLVM 20.1.8, 128 bits)
+VK_OHOS_native_buffer=1
+VK_OHOS_external_memory=1
+PASS 4096 RGBA8 pixels
+END result=0
+BEGIN /system/lib64/libvulkan.so system
+ELF main reached
+Guest working directory: /
+dlopen ok: /system/lib64/libvulkan.so
+GPU llvmpipe (LLVM 20.1.8, 128 bits)
+VK_OHOS_native_buffer=1
+VK_OHOS_external_memory=1
+PASS 4096 RGBA8 pixels
+guest I/O warning : failed to load "/sys_prod/etc/graphics_game/config/igraphics_config_cust.xml": No such file or directory
+END result=0
+[    2.876188] reboot: Power down

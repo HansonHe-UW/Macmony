@@ -1,0 +1,22 @@
+HarmonyRunner 0.4 - redacted BOOT samples (example addresses and derived integers)
+VM vcpus=6 memoryMiB=8192 adapters=1 dhcp=1
+LINUX interface=eth0
+NETWORK source device=eth0 address=1 mask=1 route=1 pnp_dns=1
+NETWORK eth0 ip=192.0.2.10/24 mask=255.255.255.0 gateway=192.0.2.1 dns=192.0.2.1
+NETWORK sysfs=4 ethernet_config=1
+NETWORK run/net verified=2 167903424 24 16908480 16908480 1
+SESSION boot complete
+OHOS eth0 flags=0x1043 running=1 ip=192.0.2.10
+OHOS default has_rc=201 active=0 net_rc=201 id=0
+OHOS HTTPS library=/system/lib64/platformsdk/libcurl_shared.z.so url=https://example.com/ rc=0 status=200 verify=0 bytes=577
+NETPROBE tick=25 exit=0
+NETWORK run/net verified=2 167903424 24 16908480 16908480 0
+OHOS eth0 flags=0x1003 running=0 ip=none
+OHOS default has_rc=201 active=0 net_rc=201 id=0
+NETPROBE tick=48 exit=0
+NETWORK run/net verified=2 167903424 24 16908480 16908480 1
+OHOS eth0 flags=0x1043 running=1 ip=192.0.2.10
+OHOS default has_rc=201 active=0 net_rc=201 id=0
+NETPROBE tick=65 exit=0
+BOOT 80s init kworker/R-xfsalloc init init hilogd appspawn samgr render_service allocator_host composer_host ohos.sceneboard count=262 frame=1
+[   91.624333] reboot: Power down
