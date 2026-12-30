@@ -14,7 +14,7 @@ static u32 *pixels; // W x H, one row after the other
 static struct Buf {u64 ino;int owner,fd; u8 *ptr; int w,h; u32 step,fmt; size_t capacity;} pool[512];
 bool start_video(int,DMsg&,int);
 static int countFrames,unmapped;
-static bool window;
+static bool window,paced;
 static void release(Buf& b){
     if(b.ino){munmap(b.ptr,b.capacity);close(b.fd);b={};}
 }
@@ -85,14 +85,13 @@ static void layer(DLayer const& l){
 #include "metal.hpp"
 static void present(DMsg &m){
     if(!m.n||m.n>D_MAXL)return;
-#ifdef HR_PACE_TEST
     const u64 arrival=now();
-#endif
     metal::Reply reply{};
     bool accelerated=metal::submit(m,reply);
-#ifdef HR_PACE_TEST
-    if(accelerated)printf("PACE %d %llu %llu %u %u\n",countFrames+1,(unsigned long long)(arrival/1000),(unsigned long long)((now()-arrival)/1000),reply.us,reply.nonblack);
+#ifndef HR_PACE_TEST
+    if(paced)
 #endif
+    if(accelerated)printf("PACE %d %llu %llu %u %u\n",countFrames+1,(unsigned long long)(arrival/1000),(unsigned long long)((now()-arrival)/1000),reply.us,reply.nonblack);
     if(!accelerated){
         memset(pixels,0,(size_t)W*H*4);
         for(u32 i=0;i<m.n;i++)layer(m.l[i]);
@@ -139,7 +138,7 @@ int main(int argc,char**argv){
     const bool playAudio=window&&audio::enabled();
     const int hz=hr_hz();
     const u64 period=1000000000ULL/hz;
-    hr_size(&W,&H);
+    hr_size(&W,&H);paced=hr_prof();
     pixels=(u32*)calloc((size_t)W*H,4);
     if(!pixels)return 3;
     setbuf(stdout,nullptr);signal(SIGPIPE,SIG_IGN);

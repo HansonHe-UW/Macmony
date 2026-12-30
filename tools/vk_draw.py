@@ -38,6 +38,7 @@ def wrap(name,args,post='',pre='',ret='void',orig=False):
         pre=profile_pre.get(name,'')+pre
         post+=profile_post.get(name,'')
     body='if(!vdraw::mode())return '+target+'('+names+');'+pre
+    if name=='BeginCommandBuffer':body='hrprof::tick();'+body # bridge/pc_prof.hpp, off unless HR_PROF is set
     if ret!='void':body+='auto result='
     body+=target+'('+names+');'
     if ret!='void':body+='if(result==VK_SUCCESS){'+post+'}return result;'
@@ -79,5 +80,5 @@ undo='\n'.join('#undef x_'+n for orig,n,_ in functions if orig)
 defs='\n'.join(f.replace('{','{using namespace vdraw;',1) for _,_,f in functions)
 if profile:defs='#include "draw_profile.hpp"\n'+defs
 src='#include <stdarg.h>\n'+macros+'\n'+src
-src=src.replace(marker,undo+'\n#include "vk_draw.hpp"\n'+defs+'\n'+marker+''.join(entries))
+src=src.replace(marker,undo+'\n#include "vk_draw.hpp"\n#include "pc_prof.hpp"\n'+defs+'\n'+marker+''.join(entries))
 (folder/'draw.cc').write_text(guard_commands(src))

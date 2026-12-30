@@ -38,6 +38,14 @@ static inline void hr_size(int *w,int *h){
 }
 // Dots per inch as HarmonyOS is told: 160 unless the host names another. For a Retina display the host asks for
 // twice the pixels each way and 304 dpi, and HarmonyOS draws everything nearly as large as before in finer detail.
+// hr.prof=1: per-frame PACE lines from the display service and PROF lines from init (prof.h).
+static inline int hr_prof(void){
+    char line[2048]={0};
+    int fd=open("/proc/cmdline",O_RDONLY|O_CLOEXEC);
+    if(fd<0)return 0;
+    ssize_t n=read(fd,line,sizeof line-1);close(fd);
+    return n>0 && strstr(line," hr.prof=1")!=NULL;
+}
 static inline int hr_dpi(void){
     char line[2048]={0};
     int fd=open("/proc/cmdline",O_RDONLY|O_CLOEXEC);
