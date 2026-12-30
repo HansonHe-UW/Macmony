@@ -92,6 +92,7 @@ enum DisplayRate:Int,CaseIterable {
     let output:DesktopAudio?
     let graphics:MetalDesktop?
     let effects:VulkanEffects?
+    private var trial:FrameTrial?
 #if HR_DRAW
     private var drawService:VulkanDraws?
 #endif
@@ -171,6 +172,12 @@ enum DisplayRate:Int,CaseIterable {
             // Four unless HR_WORKERS asks otherwise; the guest takes one digit, 1 to 6 (guest/runtime/desktop.h).
             boot.commandLine+=" hr.workers=\(max(1,min(wanted,6,profile.rawValue-1)))"
             graphics?.configure(cfg)
+            // A measurement, never a default: the guest sends rectangles and the Mac draws them (FrameTrial.swift).
+            if ProcessInfo.processInfo.environment["HR_FRAME_TRIAL"]=="1",let graphics,
+               let service=try? FrameTrial(device,desktop:graphics) {
+                trial=service
+                boot.commandLine+=" hr.trial=1"
+            }
             boot.commandLine+=" hr.metal=1"
         }else {graphics=nil;effects=nil}
         cfg.bootLoader = boot
@@ -218,6 +225,7 @@ enum DisplayRate:Int,CaseIterable {
         guard let socket = vm.socketDevices.first as? VZVirtioSocketDevice else { throw TestError("vsock unavailable") }
         output?.listen(on:socket)
         if let effects {socket.setSocketListener(effects.listener,forPort:5053)}
+        if let trial {socket.setSocketListener(trial.listener,forPort:FrameTrial.port)}
 #if HR_DRAW
         if let drawService {socket.setSocketListener(drawService.listener,forPort:5054)}
 #endif

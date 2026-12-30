@@ -187,6 +187,7 @@ static long long clock_ms(void){
 #include "status.h"
 #include "prof.h"
 #include "work.h"
+#include "trial.h"
 #ifdef HR_NET_TEST
 #include "network_test.h"
 #endif
@@ -315,7 +316,7 @@ static int start_desktop(int control){
     int pace=0;
 #endif
     pid_t prof_worker=0;
-    int work=0;
+    int work=0,trial=0;
     int hold=82; // seconds an unattended warm boot is watched; hr.hold=N (82 to 600) for a later look
 #ifdef HR_AUDIO_TEST
     int test_sound=0;
@@ -329,6 +330,7 @@ static int start_desktop(int control){
             int v=at?atoi(at+9):0;
             if(v>=82 && v<=600)hold=v;
             work=n>0&&strstr(line," hr.work=1")!=NULL; // guest/runtime/work.h
+            trial=n>0&&strstr(line," hr.trial=1")!=NULL; // guest/runtime/trial.h
             if(n>0&&strstr(line," hr.prof=1")){ // guest/runtime/prof.h
                 prof_worker=fork();
                 if(!prof_worker){profile_threads();_exit(0);}
@@ -438,6 +440,10 @@ static int start_desktop(int control){
             if(fork()==0){test_pace();_exit(0);}
         }
 #endif
+        // On a still desktop, or with the scripted use of it going on at the same time.
+        if(interactive && warm && complete && trial && k==(work?58:40)){
+            if(fork()==0){test_trial();_exit(0);}
+        }
         if(interactive && warm && complete && work && k==50){
             if(fork()==0){test_work();_exit(0);}
         }

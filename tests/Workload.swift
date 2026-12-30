@@ -8,7 +8,12 @@ import Virtualization
     @MainActor static func main() async {
         signal(SIGPIPE,SIG_IGN)
         setbuf(stdout,nil)
-        setenv("HR_WORK","1",1)
+        // HR_FRAME_TRIAL=1: the drawing trial (guest/runtime/trial.h) on a still desktop; with HR_TRIAL_BUSY=1 while
+        // the scripted use of the desktop goes on.
+        let env=ProcessInfo.processInfo.environment
+        let trial=env["HR_FRAME_TRIAL"]=="1",used=(!trial || env["HR_TRIAL_BUSY"]=="1")
+        if used {setenv("HR_WORK","1",1)}
+        let last=used ? "WORK end ":"TRIAL end "
         let fm=FileManager.default
         let base=URL.applicationSupportDirectory.appendingPathComponent("HarmonyRunner/Instances")
         let kept=ProcessInfo.processInfo.environment["HR_WORK_DISK"]
@@ -40,7 +45,7 @@ import Virtualization
                     for _ in 0..<720 {
                         try await Task.sleep(for:.milliseconds(250))
                         let text=(try? String(contentsOf:log,encoding:.utf8)) ?? ""
-                        if text.contains("WORK end ") {
+                        if text.contains(last) && (!trial || text.contains("TRIAL end ") || text.contains("TRIAL no host")) {
                             try await Task.sleep(for:.seconds(3))
                             _=vm.endSession(save:kept != nil)
                             return
@@ -52,7 +57,7 @@ import Virtualization
                 let result=try await vm.request("SESSION",timeout:200000)
                 try await vm.shutdown()
                 let text=try String(contentsOf:log,encoding:.utf8)
-                guard result=="RESULT 0",text.contains("WORK end "),text.contains("network_devices=0 eth0=0"),
+                guard result=="RESULT 0",text.contains(last),text.contains("network_devices=0 eth0=0"),
                       !text.contains("METAL fallback"),!text.contains("fault:"),!text.contains("renderer stopped")
                     else {throw TestError("invalid run")}
                 print("PASS",result)

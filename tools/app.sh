@@ -8,7 +8,7 @@ dest="$app/Contents"
 mkdir -p "$dest/MacOS" "$dest/Resources"
 source tools/draw-host.sh
 swiftc -swift-version 5 -parse-as-library -target "$hr_target" -framework Virtualization ${hr_spirv[@]+"${hr_spirv[@]}"} \
-    macos/Machine.swift macos/DesktopAudio.swift macos/VulkanEffects.swift macos/MetalDesktop.swift macos/DesktopStore.swift macos/LabApp.swift macos/Preview.swift -o "$dest/MacOS/HarmonyRunner"
+    macos/Machine.swift macos/DesktopAudio.swift macos/VulkanEffects.swift macos/MetalDesktop.swift macos/FrameTrial.swift macos/DesktopStore.swift macos/LabApp.swift macos/Preview.swift -o "$dest/MacOS/HarmonyRunner"
 cp -c build/root.img build/seed.img "$dest/Resources/"
 if [[ $hr_target == arm64-apple-macos27 ]]; then
     cp "$cross/LICENSE" "$dest/Resources/SPIRV-Cross-LICENSE.txt"

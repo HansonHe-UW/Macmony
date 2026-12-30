@@ -200,6 +200,28 @@ final class MetalDesktop: NSObject, VZVirtioSocketListenerDelegate, @unchecked S
             }
         }
     }
+    // Trial only (FrameTrial.swift): the shared region, and the window while a trial draws into it.
+    var shared:MTLBuffer {buffer}
+    private var lent=false
+    func holdForTrial(_ on:Bool){
+        rendering.sync {
+            lent=on
+            if !on,active,let cmd=commands.makeCommandBuffer(),present(cmd) {cmd.commit()}
+        }
+    }
+    func presentTrial(_ texture:MTLTexture,_ cmd:MTLCommandBuffer)->Bool {
+        rendering.sync {
+            guard let layer=screen,texture.width==output.width,texture.height==output.height,
+                  let drawable=layer.nextDrawable(),drawable.texture.width==texture.width,
+                  drawable.texture.height==texture.height,let enc=cmd.makeBlitCommandEncoder() else {return false}
+            enc.label="Present trial frame"
+            enc.copy(from:texture,to:drawable.texture)
+            enc.endEncoding()
+            if let cadence {drawable.addPresentedHandler { cadence.record($0.presentedTime) }}
+            cmd.present(drawable)
+            return true
+        }
+    }
     private func present(_ cmd:MTLCommandBuffer)->Bool {
         guard let layer=screen else {return false}
         guard let drawable=layer.nextDrawable() else {return false}
@@ -311,8 +333,8 @@ final class MetalDesktop: NSObject, VZVirtioSocketListenerDelegate, @unchecked S
             }
             blit.endEncoding()
         }
-        let didShow=present(outputCommand)
-        if !diagnostic {
+        let didShow=lent ? false:present(outputCommand)
+        if !diagnostic && !lent {
             misses=didShow ? 0:misses+1
             if (screen != nil && misses>=90) || misses>=240 {return nil}
         }
