@@ -194,6 +194,42 @@ static long long clock_ms(void){
 #include "shutdown.h"
 #include "sign.h"
 #include "package.h"
+// The software driver turns every shader into machine code with LLVM before it can draw with it, on the thread
+// that runs the drawing commands: in a scripted session that was three quarters of that thread's running time.
+// Mesa can keep the compiled code on disk and find it again, in this session and after a restart. The probes
+// switch that off to start from nothing each time (program_environment); the desktop keeps it, in the instance's
+// own data. hr.shadercache=0 on the kernel's command line is the old behaviour, for comparison.
+#define SHADER_CACHE "/data/local/hr-shader-cache"
+static void empty_folder(const char *path,int depth){
+    DIR *d=opendir(path);
+    if(!d)return;
+    struct dirent *e;
+    while((e=readdir(d))){
+        if(!strcmp(e->d_name,".")||!strcmp(e->d_name,".."))continue;
+        char child[512];struct stat st;
+        snprintf(child,sizeof child,"%s/%s",path,e->d_name);
+        if(lstat(child,&st))continue;
+        if(S_ISDIR(st.st_mode)){if(depth<4){empty_folder(child,depth+1);rmdir(child);}}
+        else unlink(child);
+    }
+    closedir(d);
+}
+static void shader_cache(void){
+    char line[2048]={0};
+    int fd=open("/proc/cmdline",O_RDONLY|O_CLOEXEC);
+    ssize_t n=fd<0?0:read(fd,line,sizeof line-1);
+    if(fd>=0)close(fd);
+    if(n>0&&strstr(line," hr.shadercache=0"))return;
+    if(n>0&&strstr(line," hr.shadercache=clear"))empty_folder(ROOT SHADER_CACHE,0); // a first run, for comparison
+    // The cache holds machine code that the renderer will run. Only the renderer's own user ("graphics", 1003 in
+    // the firmware's passwd) may write there; anything else that draws with Vulkan finds it closed and compiles
+    // as before.
+    if(mkdir(ROOT SHADER_CACHE,0700)&&errno!=EEXIST)return;
+    if(chown(ROOT SHADER_CACHE,1003,1003)||chmod(ROOT SHADER_CACHE,0700))return;
+    unsetenv("MESA_SHADER_CACHE_DISABLE");
+    setenv("MESA_SHADER_CACHE_DIR",SHADER_CACHE,1);
+    setenv("MESA_SHADER_CACHE_MAX_SIZE","256M",1);
+}
 static int start_desktop(int control){
     const int interactive=control>=0;
     hr_size(&screen_w,&screen_h);
@@ -239,6 +275,7 @@ static int start_desktop(int control){
     if(!core){
         log_redirect("/tmp/init.log");
         program_environment();
+        shader_cache();
         if(interactive){
             char cmdline[2048]={};
             int args=open("/proc/cmdline",O_RDONLY|O_CLOEXEC);

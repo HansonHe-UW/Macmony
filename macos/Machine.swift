@@ -135,6 +135,9 @@ enum DisplayRate:Int,CaseIterable {
             if let v=ProcessInfo.processInfo.environment["HR_OFFPPI"],Int(v) != nil {boot.commandLine+=" hr.offppi=\(v)"}
             if ProcessInfo.processInfo.environment["HR_OFFSCREEN"]=="0" {boot.commandLine+=" hr.offscreen=0"}
             if let v=ProcessInfo.processInfo.environment["HR_HOLD"],Int(v) != nil {boot.commandLine+=" hr.hold=\(v)"}
+            // Comparison only: compile every shader afresh, as before the compiled-shader cache (guest/runtime/desktop.h).
+            if ProcessInfo.processInfo.environment["HR_SHADER_CACHE"]=="0" {boot.commandLine+=" hr.shadercache=0"}
+            if ProcessInfo.processInfo.environment["HR_SHADER_CACHE"]=="clear" {boot.commandLine+=" hr.shadercache=clear"}
             // HarmonyOS follows the Mac's time zone (guest/runtime/desktop.h). Only a plain zone name goes on the command line.
             let zone=TimeZone.current.identifier
             if zone.count<64, zone.unicodeScalars.allSatisfy({$0.isASCII && (CharacterSet.alphanumerics.contains($0) || "/_+-".unicodeScalars.contains($0))}) {
