@@ -1,6 +1,14 @@
-# Macmony 0.7.4 test results
+# Macmony test results
 
 This page separates automated checks from manual observations. The [validation summaries](validation/README.md) use anonymous sample labels. Raw logs, screenshots, VM disks and GPU captures stay outside the repository. See [Building and testing Macmony](BUILD.md) to reproduce the checks.
+
+## 0.7.5 Shader cache and profiling
+
+Two offline runs used the same retained test clone. The first run's last cache sample and the second run's first sample both reported 101 files and 2,728 KiB. This is evidence of persistence across a clean restart. It does not measure individual shader cache hits.
+
+With draw translation disabled, both runs reported Vulkan counters, shader fingerprints and pipeline descriptions. The input script completed in both runs. The workloads produced different draw counts, so these samples do not establish a speedup. Submission gaps include idle time. The timing tools now include intervals of 400 ms or more and flag missing frame records.
+
+[Sanitized checks](validation/profiling-0.7.5.txt) · [Reproduction instructions](BUILD.md#desktop-shader-cache-and-profiling)
 
 ## 0.7.4 Batching and caching
 

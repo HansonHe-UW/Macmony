@@ -185,6 +185,8 @@ static long long clock_ms(void){
     return (long long)t.tv_sec*1000+t.tv_nsec/1000000;
 }
 #include "status.h"
+#include "prof.h"
+#include "work.h"
 #ifdef HR_NET_TEST
 #include "network_test.h"
 #endif
@@ -194,6 +196,18 @@ static long long clock_ms(void){
 #include "shutdown.h"
 #include "sign.h"
 #include "package.h"
+#include "shader_cache.h"
+static void shader_cache(void){
+    char line[2048]={0};
+    int fd=open("/proc/cmdline",O_RDONLY|O_CLOEXEC);
+    if(fd<0)return;
+    ssize_t n=read(fd,line,sizeof line-1);
+    close(fd);
+    if(n<=0)return;
+    // The firmware's graphics user owns the cache. Never clear a saved disk.
+    int enabled=hr_desktop_cache(ROOT,line,1003,1003);
+    dprintf(1,"SHADERCACHE enabled=%d\n",enabled);
+}
 static int start_desktop(int control){
     const int interactive=control>=0;
     hr_size(&screen_w,&screen_h);
@@ -239,6 +253,7 @@ static int start_desktop(int control){
     if(!core){
         log_redirect("/tmp/init.log");
         program_environment();
+        shader_cache();
         if(interactive){
             char cmdline[2048]={};
             int args=open("/proc/cmdline",O_RDONLY|O_CLOEXEC);
@@ -253,6 +268,8 @@ static int start_desktop(int control){
                     if(strstr(cmdline," hr.draw=5"))setenv("HR_VK_DRAW","5",1);
                     if(strstr(cmdline," hr.effects=1"))setenv("HR_VK_EFFECTS","1",1);
 #endif
+                    if(strstr(cmdline," hr.prof=1"))setenv("HR_PROF","1",1); // bridge/pc_prof.hpp
+                    if(strstr(cmdline," hr.vkusage=1"))setenv("HR_VK_USAGE","1",1); // bridge/vk_usage.hpp
                     const char *workers=strstr(cmdline," hr.workers=");
                     if(workers && workers[12]>='1' && workers[12]<='6'){
                         char value[2]={workers[12],0};setenv("LP_NUM_THREADS",value,1);
@@ -274,6 +291,8 @@ static int start_desktop(int control){
 #ifdef HR_PACE_TEST
     int pace=0;
 #endif
+    pid_t prof_worker=0;
+    int work=0;
     int hold=82; // seconds an unattended warm boot is watched; hr.hold=N (82 to 600) for a later look
 #ifdef HR_AUDIO_TEST
     int test_sound=0;
@@ -286,6 +305,11 @@ static int start_desktop(int control){
             const char *at=n>0?strstr(line," hr.hold="):NULL;
             int v=at?atoi(at+9):0;
             if(v>=82 && v<=600)hold=v;
+            work=n>0&&strstr(line," hr.work=1")!=NULL; // guest/runtime/work.h
+            if(n>0&&strstr(line," hr.prof=1")){ // guest/runtime/prof.h
+                prof_worker=fork();
+                if(!prof_worker){profile_threads();_exit(0);}
+            }
 #ifdef HR_PACE_TEST
             pace=n>0&&strstr(line," hr.pace=1")!=NULL;
 #endif
@@ -391,6 +415,9 @@ static int start_desktop(int control){
             if(fork()==0){test_pace();_exit(0);}
         }
 #endif
+        if(interactive && warm && complete && work && k==50){
+            if(fork()==0){test_work();_exit(0);}
+        }
         if(k==20){inspect_status(8);inspect_status(9);inspect_status(10);}
         if(!interactive && k==13)bundle_monitor();
         if(!interactive && k==25)observe_services();
@@ -454,6 +481,7 @@ static int start_desktop(int control){
     }
     close(release[1]);
     if(input_worker>0)kill(input_worker,SIGTERM);
+    if(prof_worker>0)kill(prof_worker,SIGKILL);
     for(int j=0;j<4;j++)if(pipes[j]>=0)close(pipes[j]);
     usleep(250000);while(waitpid(-1,&status,WNOHANG)>0){}
     if(save){

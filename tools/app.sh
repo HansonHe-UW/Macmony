@@ -25,8 +25,8 @@ cat > "$dest/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.hanson.HarmonyRunnerLab</string>
 <key>CFBundleName</key><string>HarmonyRunner</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.7.4</string>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleShortVersionString</key><string>0.7.5</string>
+<key>CFBundleVersion</key><string>12</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

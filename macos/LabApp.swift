@@ -419,7 +419,7 @@ struct BarMenu<Items:View>:View {
     @StateObject private var model=Bench()
     @StateObject private var preview=PreviewBench()
     var body:some Scene{
-        Window("HarmonyRunner 0.7.4",id:"main"){
+        Window("HarmonyRunner 0.7.5",id:"main"){
             VStack(spacing:0) {
                 if model.page==0 { Dashboard(model:model) }
                 else { PreviewDashboard(model:preview) }

@@ -6,7 +6,9 @@
 
 [Build from source](#build-from-source) · [Test results](#test-results) · [Known limitations](#known-limitations) · [AGPL-3.0](LICENSE)
 
-**Development build 0.7.4** supports full screen, local saves, offline sessions, HAP installation, custom resolutions and selectable refresh rates. Metal composites the desktop and MetalFX can upscale it. The Apple GPU also handles selected Vulkan draws from the system renderer. Most rendering still runs on the CPU through Mesa Lavapipe.
+**Development build 0.7.5** supports full screen, local saves, offline sessions, HAP installation, custom resolutions and selectable refresh rates. Metal composites the desktop and MetalFX can upscale it. The Apple GPU also handles selected Vulkan draws from the system renderer. Most rendering still runs on the CPU through Mesa Lavapipe.
+
+Version 0.7.5 keeps compiled Mesa shaders in each saved instance and adds optional, offline [performance diagnostics](docs/BUILD.md#desktop-shader-cache-and-profiling). The default build does not export shader binaries. The [experimental branch](https://github.com/HansonHe-UW/Macmony/tree/perf-attribution) contains separate render-pass capture and replay tools.
 
 This repository contains source code, documentation and sanitized test summaries. It does not include firmware, preconfigured disks, signing keys or a prebuilt app. The executable and data directory still use the name `HarmonyRunner` to keep existing saves compatible.
 
@@ -106,6 +108,7 @@ The [test notes](docs/STATUS.md) describe the scope of these checks. The publish
 
 | Area | Observed result |
 | --- | --- |
+| [0.7.5 · Profiling](docs/STATUS.md#075-shader-cache-and-profiling) | Two offline runs retained the shader cache across a restart. Vulkan counts were available with draw translation disabled. |
 | [0.7.4 · Batching](docs/STATUS.md#074-batching-and-caching) | A Metal capture showed seven passes in one command buffer. Separate runs measured transitions, pointer motion and the volume overlay on temporary clones. |
 | [0.7.3 · Frame pacing](docs/STATUS.md#073-frame-pacing) | Tested automatic draw selection on clones and recorded presentation intervals in a live window. The guest can reclaim shared buffers before upscaling and presentation finish. |
 | [0.7.2 · Vulkan draws](docs/STATUS.md#072-vulkan-draws) | The system renderer used GPU results from four pipeline pairs. Shutdown and an offline cold restart passed. |

@@ -6,7 +6,9 @@
 
 Macmony 在 Apple Silicon Mac 上运行 MateBook Pro 电脑版 HarmonyOS 7。它用 Apple 的 Virtualization.framework 启动精简 ARM64 Linux 虚拟机，在其中运行 [Droidmony v0.2.0](https://github.com/NarYuki/Droidmony/tree/v0.2.0) 运行时。macOS 应用负责窗口、输入、声音和图形显示。
 
-**0.7.4 开发版**支持全屏、键鼠捕获、本地存档、离线启动、分辨率和刷新率设置，以及 HAP 导入。Metal 和 MetalFX 负责合成与放大，部分系统 Vulkan 绘制已交给 Apple GPU。第三方应用的通用 Vulkan 加速仍在开发中。[实机记录与已知问题](docs/STATUS.md)
+**0.7.5 开发版**支持全屏、键鼠捕获、本地存档、离线启动、分辨率和刷新率设置，以及 HAP 导入。Metal 和 MetalFX 负责合成与放大，部分系统 Vulkan 绘制已交给 Apple GPU。第三方应用的通用 Vulkan 加速仍在开发中。[实机记录与已知问题](docs/STATUS.md)
+
+0.7.5 支持在本地实例中保存 Mesa 着色器编译缓存，增加了可选的[离线性能分析工具](docs/BUILD.md#desktop-shader-cache-and-profiling)。主线不导出着色器二进制。渲染通道捕获与重放工具单独放在[实验分支](https://github.com/HansonHe-UW/Macmony/tree/perf-attribution)。
 
 本仓库只发布源码、文档和脱敏测试摘要。固件、预装实例、密钥和编译好的应用均需在本地准备。为兼容已有存档，应用和数据目录沿用 `HarmonyRunner` 名称。
 
@@ -23,7 +25,7 @@ bash tools/prepare-cross.sh
 3. 按[安装器说明](docs/BUILD.md#install-firmware)选择在线下载或本地导入，准备有权使用的固件。当前验证机型为 MateBook Pro（HAD-W24），系统版本为 HarmonyOS 7.0.0.105 SP10。
 4. 打开 `build/HarmonyRunner.app`，进入「鸿蒙实例」。初次测试建议关闭「NAT 网络」并取消「保留更改」。请勿登录个人账号或输入个人信息。
 
-## 运行开发版 0.7.4
+## 运行开发版 0.7.5
 
 按 ⌘R 启动。各版共用实例目录，请勿同时运行。仓库不提供登录后种子，首次启动需自行完成设置。
 
@@ -60,6 +62,7 @@ bash tools/prepare-cross.sh
 
 | 验证项 | 验证结果 |
 | --- | --- |
+| 0.7.5 着色器缓存 | 无网卡临时实例关机重启后保留缓存。关闭绘制转译时也能采集 Vulkan 统计。[验证记录](docs/STATUS.md#075-shader-cache-and-profiling) |
 | 0.7.4 批量转译 | 已在 Apple GPU 上捕获同一次提交内的连续 Vulkan 绘制，测过临时副本的过渡、指针和系统浮层。仅覆盖特定系统管线。[批量绘制与对照](docs/STATUS.md#074-batching-and-caching) |
 | 0.7.3 帧间隔 | 自动跳过小绘制，MetalFX 放大和显示晚于共享缓冲读取完成。已做临时副本对照和真实窗口计时。[测试记录](docs/STATUS.md#073-frame-pacing) |
 | 0.7.2 Vulkan 绘制 | 在本机看到系统渲染服务的四组绘制管线使用 Apple GPU 返回的结果。正常关机和离线冷启动通过。[绘制与捕获记录](docs/STATUS.md#072-vulkan-draws) |
@@ -98,7 +101,7 @@ bash tools/prepare-cross.sh
 
 ## 里程碑边界
 
-0.7.4 是开发测试版。第三方 HAP 自身的着色器尚未覆盖。部分图标仍有方块，拖动偏移、四角定位、按键粘连、音频设备切换和长时间稳定性仍待验收。目标刷新率和合成提交数不能证明实际显示帧率。[未解决的问题](docs/STATUS.md#open-issues)
+0.7.5 是开发测试版。第三方 HAP 自身的着色器尚未覆盖。部分图标仍有方块，拖动偏移、四角定位、按键粘连、音频设备切换和长时间稳定性仍待验收。目标刷新率和合成提交数不能证明实际显示帧率。[未解决的问题](docs/STATUS.md#open-issues)
 
 M4 的自动化测试只读回磁盘标记，应用内数据由用户手动核对。详见[验收范围](docs/STATUS.md#scope-of-verification)。登录后种子和本地存档含本机账户数据，仅供本地使用。
 

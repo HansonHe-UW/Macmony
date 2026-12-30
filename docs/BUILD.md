@@ -113,6 +113,57 @@ python3 -B tests/check_pacing.py "/path/to/pace.log"
 
 The [analysis script](../tests/check_pacing.py) measures guest submissions. Scene content varies between runs, and submission intervals cannot establish the displayed frame rate. See the [timing results and limitations](STATUS.md#074-batching-and-caching).
 
+## Desktop shader cache and profiling
+
+Version 0.7.5 enables Mesa's compiled shader cache for desktop sessions. The guest verifies the cache directory owner, type and private permissions before use. An unsafe or inaccessible directory leaves caching disabled. Installation and probe VMs retain their original behavior. A saved instance can reuse compiled code after a clean shutdown. A new temporary clone only inherits the cache present in its source disk. Changing the CPU profile can require recompilation. Set `HR_SHADER_CACHE=0` before launch for an uncached comparison. The main build has no cache deletion command.
+
+### Reproduce a scripted run
+
+Use a disposable, passwordless test seed that has already completed setup. Close other sessions first. The [workload tool](../tests/Workload.swift) drives an offline test clone at 1512 × 950 and 160 dpi. It sends clicks for unlock and Settings, then two rounds of dragging, scrolling and page changes. Step markers confirm that the input sequence ran. They cannot verify what appeared on the screen.
+
+~~~sh
+bash tools/work-test.sh
+HR_PROF=1 HR_HZ=120 ./build/work-test
+~~~
+
+By default the test removes its clone at the end and prints the location of the private log. To compare two boots of the same test disk, use an empty private directory outside the instance store. Both commands below write to that test directory. Keep it private, including after the test.
+
+~~~sh
+trial=$(mktemp -d)
+HR_WORK_DISK="$trial" HR_VK_USAGE=1 HR_DRAW_MODE=0 HR_HZ=120 ./build/work-test
+HR_WORK_DISK="$trial" HR_VK_USAGE=1 HR_DRAW_MODE=0 HR_HZ=120 ./build/work-test
+~~~
+
+The tool checks a local disk marker before reopening a retained clone. To use an existing test disk as a read-only source, set `HR_WORK_FROM` to its containing directory and choose a new destination. Never point `HR_WORK_DISK` at a real instance or seed.
+
+| Option | Effect |
+| --- | --- |
+| `HR_PROF=1` | Enables guest submission timestamps, periodic thread CPU accounting and sampled program locations. Keep logs local because they can include process names and module offsets. |
+| `HR_VK_USAGE=1` | Enables profiling plus Vulkan call counts, shader fingerprints, pipeline descriptions and draw counts. Requires the Vulkan wrapper to be built. Collection works with draw translation off. The main build does not export shader binaries or capture render passes. |
+| `HR_WORKERS` | Requests 1–6 software raster threads. The default is four, capped at one below the guest CPU count. |
+
+### Read the results
+
+Replace the example filename with a log from the preceding run. Use a run with `HR_VK_USAGE=1` for the last command.
+
+~~~sh
+python3 -B tests/perf/worksum.py "/path/to/work.log"
+python3 -B tests/perf/gapsum.py "/path/to/work.log"
+python3 -B tests/perf/execsum.py "/path/to/work.log"
+python3 -B tests/perf/usagesum.py "/path/to/work.log"
+~~~
+
+- Submission intervals include idle time. The summaries count gaps of 50 ms and longer, including gaps of 400 ms and longer. They assign a complete interval to the step in which its next frame arrived. Missing frame numbers trigger a warning and the incomplete interval is excluded.
+- The gap report estimates renderer load from 50 ms CPU samples. The execution report estimates time from 2 ms wall-clock samples on the most frequently sampled thread. It filters repeated locations and cannot establish exact CPU time.
+- Vulkan counters arrive in periodic snapshots. Per-step attribution uses the approximate interval midpoint. Fingerprints group modules for statistics only. Keep pipeline and shader counts separate from timing results.
+- To run the cache and report regressions locally, use the commands below. Neither requires a VM.
+
+~~~sh
+clang -std=c11 -Wall -Wextra -Werror -Iguest/runtime tests/shader_cache.c -o build/shader-cache-test
+./build/shader-cache-test
+python3 -B tests/perf/test_reports.py
+~~~
+
 ## Dependencies and licensing
 
 - The runtime and drivers build on [Droidmony v0.2.0](https://github.com/NarYuki/Droidmony/tree/v0.2.0). The [bootstrap script](../tools/bootstrap.sh) verifies the upstream commits. The [adaptation script](../tools/adapt.py) checks the patched files.

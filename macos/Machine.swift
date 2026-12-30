@@ -102,7 +102,7 @@ enum DisplayRate:Int,CaseIterable {
          macScroll:Bool = false, size:ScreenSize = .fromEnvironment,
          retina:Bool = ProcessInfo.processInfo.environment["HR_SCALE"] == "2",
          audio:Bool = false, audioTest:Bool = false, rate:DisplayRate = .fromEnvironment,
-         graphicsMode:DesktopGraphics = .software, checkGPU:Bool = false, paceTest:Bool = false, drawPolicy:DrawPolicy = .off,
+         graphicsMode:DesktopGraphics = .software, checkGPU:Bool = false, paceTest:Bool = false, scriptedWorkload:Bool = false, drawPolicy:DrawPolicy = .off,
          gpuEffects:Bool = ProcessInfo.processInfo.environment["HR_VK_EFFECTS"]=="1") throws {
         let cfg = VZVirtualMachineConfiguration()
         guard VZVirtualMachine.isSupported else { throw TestError("此环境不支持 Apple 虚拟化") }
@@ -135,6 +135,15 @@ enum DisplayRate:Int,CaseIterable {
             if let v=ProcessInfo.processInfo.environment["HR_OFFPPI"],Int(v) != nil {boot.commandLine+=" hr.offppi=\(v)"}
             if ProcessInfo.processInfo.environment["HR_OFFSCREEN"]=="0" {boot.commandLine+=" hr.offscreen=0"}
             if let v=ProcessInfo.processInfo.environment["HR_HOLD"],Int(v) != nil {boot.commandLine+=" hr.hold=\(v)"}
+            // Where a session spends its time: thread CPU samples and per-frame lines in the serial log (guest/runtime/prof.h).
+            let usage=ProcessInfo.processInfo.environment["HR_VK_USAGE"]=="1"
+            if ProcessInfo.processInfo.environment["HR_PROF"]=="1" || usage {boot.commandLine+=" hr.prof=1"}
+            // What the renderer asks of Vulkan: calls, shaders, pipeline states (bridge/vk_usage.hpp). No shader bytecode is saved.
+            if usage {boot.commandLine+=" hr.vkusage=1"}
+            // Comparison only: compile every shader afresh, as before the compiled-shader cache (guest/runtime/desktop.h).
+            if ProcessInfo.processInfo.environment["HR_SHADER_CACHE"]=="0" {boot.commandLine+=" hr.shadercache=0"}
+            // The scripted use of the desktop (guest/runtime/work.h): never with a network, only from the test tool.
+            if scriptedWorkload && checkGPU && !networkEnabled {boot.commandLine+=" hr.work=1"}
             // HarmonyOS follows the Mac's time zone (guest/runtime/desktop.h). Only a plain zone name goes on the command line.
             let zone=TimeZone.current.identifier
             if zone.count<64, zone.unicodeScalars.allSatisfy({$0.isASCII && (CharacterSet.alphanumerics.contains($0) || "/_+-".unicodeScalars.contains($0))}) {
@@ -161,7 +170,8 @@ enum DisplayRate:Int,CaseIterable {
                 boot.commandLine+=" hr.effects=1"
             } else {effects=nil}
             let wanted=Int(ProcessInfo.processInfo.environment["HR_WORKERS"] ?? "") ?? 4
-            boot.commandLine+=" hr.workers=\(max(1,min(wanted,4,profile.rawValue-1)))"
+            // Four unless HR_WORKERS asks otherwise; the guest takes one digit, 1 to 6 (guest/runtime/desktop.h).
+            boot.commandLine+=" hr.workers=\(max(1,min(wanted,6,profile.rawValue-1)))"
             graphics?.configure(cfg)
             boot.commandLine+=" hr.metal=1"
         }else {graphics=nil;effects=nil}

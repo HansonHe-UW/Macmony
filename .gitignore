@@ -34,3 +34,7 @@ __pycache__/
 *.cadence.txt
 *.trace/
 *.ips
+*.spv
+hr-pass-*.bin
+.macmony-workload
+*.bundle

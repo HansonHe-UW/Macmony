@@ -1,0 +1,38 @@
+Macmony 0.7.5 / offline scripted desktop / selected counters
+Same retained test clone, HR_VK_USAGE=1 HR_DRAW_MODE=0 HR_HZ=120 HR_VK_EFFECTS=1.
+Cache samples omit absolute times. Call counts use interval midpoints.
+Submission counts measure guest activity. Scene contents can differ.
+
+Run 1
+LINUX network_devices=0 eth0=0
+Cache at first sample: files=101 kB=1704
+Cache at last sample: files=101 kB=2728
+during the workload: frames 1154  calls 451962
+shader modules (distinct fingerprints): 138  total bytes 879316  largest 35764  made during the workload: 82
+pipeline states (distinct): 108  first seen during the workload: 74
+draws during the workload by pipeline state: 38183 draws through 104 states
+SHUTDOWN unmounted=1
+PASS RESULT 0
+
+Run 2
+LINUX network_devices=0 eth0=0
+Cache at first sample: files=101 kB=2728
+Cache at last sample: files=101 kB=3472
+during the workload: frames 1217  calls 471959
+shader modules (distinct fingerprints): 181  total bytes 1021900  largest 32440  made during the workload: 122
+pipeline states (distinct): 150  first seen during the workload: 115
+draws during the workload by pipeline state: 38939 draws through 146 states
+SHUTDOWN unmounted=1
+PASS RESULT 0
+
+Separate session regression with HR_DRAW_MODE=3, HR_VK_EFFECTS=1 and MetalFX.
+METAL compare frame=13 pixels=1436400 different=0 visible=210957
+VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+SHUTDOWN harmony=1
+SHUTDOWN unmounted=1
+PASS marker read on cold boot
+METAL compare frame=13 pixels=1436400 different=0 visible=137893
+VM vcpus=6 memoryMiB=8192 adapters=0 dhcp=0
+SHUTDOWN harmony=1
+SHUTDOWN unmounted=1
+PASS: published two generations, offline cold restart and rejected invalid image
