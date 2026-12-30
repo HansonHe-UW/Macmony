@@ -34,3 +34,8 @@ __pycache__/
 *.cadence.txt
 *.trace/
 *.ips
+
+# Local diagnostic captures
+*.spv
+hr-pass-*.bin
+*.bundle

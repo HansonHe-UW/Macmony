@@ -23,6 +23,11 @@ profile_post={
     "CreateShaderModule":"drawprofile::shader(*o,c);",
     "CreateGraphicsPipelines":"for(u32 k=0;k<n;k++)drawprofile::pipeline(o[k],ci[k]);"
 }
+# bridge/vk_usage.hpp, off unless HR_VK_USAGE is set
+usage_pre={"CmdDraw":"hrusage::draw(c,v,n,false);","CmdDrawIndexed":"hrusage::draw(c,n,i,true);","DestroyPipeline":"hrusage::pipelines.erase(x);",
+           "DestroyShaderModule":"hrusage::modules.erase(x);"}
+usage_post={"CreateShaderModule":"hrusage::shader(*o,c);","CreateGraphicsPipelines":"for(u32 k=0;k<n;k++)hrusage::pipeline(o[k],ci[k]);",
+            "CmdBeginRenderPass":"hrusage::pass(b);","CmdBeginRenderPass2":"hrusage::pass(b);"}
 def wrap(name,args,post='',pre='',ret='void',orig=False):
     # Call the existing translation layer, or the real driver for a new entry.
     names=','.join(x.split()[-1].lstrip('*') for x in args.split(','))
@@ -34,11 +39,13 @@ def wrap(name,args,post='',pre='',ret='void',orig=False):
         entries.append('{"'+symbol+'",(PFN_vkVoidFunction)x_'+symbol+'},')
     target={'CmdBindVertexBuffers':'tape::vertex','CmdBindDescriptorSets':'tape::set',
             'CmdEndRenderPass':'tape::end','CmdPipelineBarrier':'tape::barrier'}.get(name,target)
+    pre=usage_pre.get(name,'')+pre
+    post+=usage_post.get(name,'')
     if profile:
         pre=profile_pre.get(name,'')+pre
         post+=profile_post.get(name,'')
     body='if(!vdraw::mode())return '+target+'('+names+');'+pre
-    if name=='BeginCommandBuffer':body='hrprof::tick();'+body # bridge/pc_prof.hpp, off unless HR_PROF is set
+    if name=='BeginCommandBuffer':body='hrprof::tick();hrusage::tick();'+body # bridge/pc_prof.hpp, off unless HR_PROF is set
     if ret!='void':body+='auto result='
     body+=target+'('+names+');'
     if ret!='void':body+='if(result==VK_SUCCESS){'+post+'}return result;'
@@ -80,5 +87,8 @@ undo='\n'.join('#undef x_'+n for orig,n,_ in functions if orig)
 defs='\n'.join(f.replace('{','{using namespace vdraw;',1) for _,_,f in functions)
 if profile:defs='#include "draw_profile.hpp"\n'+defs
 src='#include <stdarg.h>\n'+macros+'\n'+src
-src=src.replace(marker,undo+'\n#include "vk_draw.hpp"\n#include "pc_prof.hpp"\n'+defs+'\n'+marker+''.join(entries))
-(folder/'draw.cc').write_text(guard_commands(src))
+src=src.replace(marker,undo+'\n#include "vk_draw.hpp"\n#include "pc_prof.hpp"\n#include "vk_usage.hpp"\n'+defs+'\n'+marker+''.join(entries))
+import re
+src,handed=re.subn(r'return tape::checked\(n,(.+?),([01])\);',r'return hrusage::counted(n,tape::checked(n,\1,\2),\2);',guard_commands(src))
+assert handed==4,handed
+(folder/'draw.cc').write_text(src)

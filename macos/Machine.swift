@@ -138,6 +138,8 @@ enum DisplayRate:Int,CaseIterable {
             if let v=ProcessInfo.processInfo.environment["HR_HOLD"],Int(v) != nil {boot.commandLine+=" hr.hold=\(v)"}
             // Where a session spends its time: thread CPU samples and per-frame lines in the serial log (guest/runtime/prof.h).
             if ProcessInfo.processInfo.environment["HR_PROF"]=="1" {boot.commandLine+=" hr.prof=1"}
+            // What the renderer asks of Vulkan: calls, shaders, pipeline states (bridge/vk_usage.hpp). 2 also keeps the shaders' code.
+            if let v=ProcessInfo.processInfo.environment["HR_VK_USAGE"],v=="1" || v=="2" {boot.commandLine+=" hr.vkusage=\(v)"}
             // Comparison only: compile every shader afresh, as before the compiled-shader cache (guest/runtime/desktop.h).
             if ProcessInfo.processInfo.environment["HR_SHADER_CACHE"]=="0" {boot.commandLine+=" hr.shadercache=0"}
             if ProcessInfo.processInfo.environment["HR_SHADER_CACHE"]=="clear" {boot.commandLine+=" hr.shadercache=clear"}
