@@ -28,6 +28,21 @@ usage_pre={"CmdDraw":"hrusage::draw(c,v,n,false);","CmdDrawIndexed":"hrusage::dr
            "DestroyShaderModule":"hrusage::modules.erase(x);"}
 usage_post={"CreateShaderModule":"hrusage::shader(*o,c);","CreateGraphicsPipelines":"for(u32 k=0;k<n;k++)hrusage::pipeline(o[k],ci[k]);",
             "CmdBeginRenderPass":"hrusage::pass(b);","CmdBeginRenderPass2":"hrusage::pass(b);"}
+# bridge/pass_capture.hpp, off unless HR_PASS_CAPTURE is set
+cap_pre={"CmdDraw":"hrcap::draw(c,0,v,n,f,i,0);","CmdDrawIndexed":"hrcap::draw(c,1,n,i,f,first,o);","CmdBeginRenderPass":"hrcap::begin(c,b);",
+         "CmdBeginRenderPass2":"hrcap::stop(c,\"a second-form render pass\");",
+         "CmdBindVertexBuffers":"hrcap::vertex(c,f,n,b,o);","CmdBindDescriptorSets":"hrcap::bind(c,b,s,n,a,nd,dyn);",
+         "UpdateDescriptorSets":"hrcap::update(n,w,k,b);","CmdPushConstants":"hrcap::push(c,o,n,v);","CmdBindIndexBuffer":"hrcap::index(c,b,o,t);",
+         "CmdClearAttachments":"hrcap::clear(c,n,a,nr,r);","CmdDrawImageEffectHUAWEI":"hrcap::stop(c,\"a Huawei image effect\");",
+         "BeginCommandBuffer":"hrcap::reset(c);","DestroyImageView":"if(hrcap::on())hrcap::views.erase(x);",
+         "DestroyFramebuffer":"if(hrcap::on())hrcap::frames.erase(x);","DestroyImage":"if(hrcap::on())hrcap::images.erase(x);",
+         "DestroyBuffer":"if(hrcap::on())hrcap::sizes.erase(x);","DestroyPipeline":"hrcap::drop(hrcap::pipes,x);",
+         "DestroySampler":"hrcap::drop(hrcap::samplers,x);","DestroyShaderModule":"if(hrcap::on())hrcap::modules.erase(x);"}
+cap_post={"CreateShaderModule":"hrcap::shader(*o,c);","CreateGraphicsPipelines":"for(u32 k=0;k<n;k++)hrcap::pipeline(o[k],ci[k]);",
+          "CreateRenderPass":"hrcap::pass(*o,c);","CreateFramebuffer":"hrcap::frame(*o,c);","CreateImage":"hrcap::image(*o,c);",
+          "CreateImageView":"hrcap::view(*o,c);","CreateSampler":"hrcap::sampler(*o,c);","CreateBuffer":"hrcap::buffer(*o,c);",
+          "AllocateDescriptorSets":"hrcap::allocate(c,o);","CreateDescriptorSetLayout":"hrcap::setLayout(*o,c);",
+          "CreatePipelineLayout":"hrcap::pipeLayout(*o,c);","CreateSamplerYcbcrConversion":"hrcap::conversion(*o,c);","CmdEndRenderPass":"hrcap::end(c);"}
 def wrap(name,args,post='',pre='',ret='void',orig=False):
     # Call the existing translation layer, or the real driver for a new entry.
     names=','.join(x.split()[-1].lstrip('*') for x in args.split(','))
@@ -39,17 +54,19 @@ def wrap(name,args,post='',pre='',ret='void',orig=False):
         entries.append('{"'+symbol+'",(PFN_vkVoidFunction)x_'+symbol+'},')
     target={'CmdBindVertexBuffers':'tape::vertex','CmdBindDescriptorSets':'tape::set',
             'CmdEndRenderPass':'tape::end','CmdPipelineBarrier':'tape::barrier'}.get(name,target)
-    pre=usage_pre.get(name,'')+pre
-    post+=usage_post.get(name,'')
+    # Hooks that run whatever the draw policy is: bridge/pc_prof.hpp, vk_usage.hpp, pass_capture.hpp.
+    first=usage_pre.get(name,'')+cap_pre.get(name,'')
+    last=usage_post.get(name,'')+cap_post.get(name,'')
+    if name=='BeginCommandBuffer':first='hrprof::tick();hrusage::tick();'+first
     if profile:
         pre=profile_pre.get(name,'')+pre
         post+=profile_post.get(name,'')
-    body='if(!vdraw::mode())return '+target+'('+names+');'+pre
-    if name=='BeginCommandBuffer':body='hrprof::tick();hrusage::tick();'+body # bridge/pc_prof.hpp, off unless HR_PROF is set
-    if ret!='void':body+='auto result='
-    body+=target+'('+names+');'
-    if ret!='void':body+='if(result==VK_SUCCESS){'+post+'}return result;'
-    else:body+=post
+    call=target+'('+names+');'
+    if ret!='void':
+        body=first+'if(!vdraw::mode()){auto result='+call+'if(result==VK_SUCCESS){'+last+'}return result;}'
+        body+=pre+'auto result='+call+'if(result==VK_SUCCESS){'+post+last+'}return result;'
+    else:
+        body=first+'if(!vdraw::mode()){'+call+last+'return;}'+pre+call+post+last
     functions.append((orig,symbol,'API '+ret+' x_'+symbol+'('+args+'){'+body+'}'))
 def create(name,post,orig=False,pre=''):
     wrap('Create'+name,'VkDevice d,const Vk'+name+'CreateInfo *c,const VkAllocationCallbacks *a,Vk'+name+' *o',post,pre,'VkResult',orig)
@@ -71,6 +88,13 @@ wrap('UpdateDescriptorSets','VkDevice d,u32 n,const VkWriteDescriptorSet *w,u32 
 wrap('AllocateDescriptorSets','VkDevice d,const VkDescriptorSetAllocateInfo *c,VkDescriptorSet *o','for(u32 i=0;i<c->descriptorSetCount;i++)descriptors.erase(o[i]);','','VkResult')
 wrap('FreeDescriptorSets','VkDevice d,VkDescriptorPool p,u32 n,const VkDescriptorSet *s','for(u32 i=0;i<n;i++)descriptors.erase(s[i]);','','VkResult')
 wrap('CmdEndRenderPass','VkCommandBuffer c')
+create('DescriptorSetLayout','')
+create('PipelineLayout','')
+create('SamplerYcbcrConversion','',True)
+wrap('CmdBindIndexBuffer','VkCommandBuffer c,VkBuffer b,VkDeviceSize o,VkIndexType t')
+wrap('CmdClearAttachments','VkCommandBuffer c,u32 n,const VkClearAttachment *a,u32 nr,const VkClearRect *r')
+wrap('CmdPushConstants','VkCommandBuffer c,VkPipelineLayout l,VkShaderStageFlags s,u32 o,u32 n,const void *v',orig=True)
+wrap('CmdDrawImageEffectHUAWEI','VkCommandBuffer c,const HpsInfo *i',orig=True)
 wrap('CmdPipelineBarrier','VkCommandBuffer c,VkPipelineStageFlags a,VkPipelineStageFlags b,VkDependencyFlags flags,u32 nm,const VkMemoryBarrier *m,u32 nb,const VkBufferMemoryBarrier *buf,u32 ni,const VkImageMemoryBarrier *im')
 wrap('CmdBindVertexBuffers','VkCommandBuffer c,u32 f,u32 n,const VkBuffer *b,const VkDeviceSize *o','if(!f&&n){auto q=states.read(c);q.vertex=b[0];q.offset=o[0];states.put(c,q);}')
 wrap('CmdBindDescriptorSets','VkCommandBuffer c,VkPipelineBindPoint b,VkPipelineLayout l,u32 s,u32 n,const VkDescriptorSet *a,u32 nd,const u32 *dyn','if(!b&&s<4){auto q=states.read(c);for(u32 j=0;j<n&&s+j<4;j++)q.sets[s+j]=nd?VK_NULL_HANDLE:a[j];states.put(c,q);}')
@@ -87,7 +111,7 @@ undo='\n'.join('#undef x_'+n for orig,n,_ in functions if orig)
 defs='\n'.join(f.replace('{','{using namespace vdraw;',1) for _,_,f in functions)
 if profile:defs='#include "draw_profile.hpp"\n'+defs
 src='#include <stdarg.h>\n'+macros+'\n'+src
-src=src.replace(marker,undo+'\n#include "vk_draw.hpp"\n#include "pc_prof.hpp"\n#include "vk_usage.hpp"\n'+defs+'\n'+marker+''.join(entries))
+src=src.replace(marker,undo+'\n#include "vk_draw.hpp"\n#include "pc_prof.hpp"\n#include "vk_usage.hpp"\n#include "pass_capture.hpp"\n'+defs+'\n'+marker+''.join(entries))
 import re
 src,handed=re.subn(r'return tape::checked\(n,(.+?),([01])\);',r'return hrusage::counted(n,tape::checked(n,\1,\2),\2);',guard_commands(src))
 assert handed==4,handed

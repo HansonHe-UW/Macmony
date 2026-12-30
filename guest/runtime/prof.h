@@ -157,14 +157,15 @@ static void profile_threads(void){
     static struct prof_set render={.want="render_service"},display={.want="desktop-display"};
     static struct prof_row procs[1024];
     int known=0,slice=0;
-    static const char *const logs[2]={ROOT "/data/log/hr-pc",ROOT "/data/log/hr-vk-usage"}; // pc_prof.hpp, vk_usage.hpp
-    off_t passed[2]={0,0};
+    static const char *const logs[3]={ROOT "/data/log/hr-pc",ROOT "/data/log/hr-vk-usage",ROOT "/data/log/hr-capture.log"}; // pc_prof.hpp, vk_usage.hpp, pass_capture.hpp
+    off_t passed[3]={0,0,0};
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC,&ts);
     long long t=ts.tv_sec*1000000000LL+ts.tv_nsec;
     prctl(PR_SET_PDEATHSIG,SIGKILL);
     unlink(ROOT "/data/log/hr-pc"); // on a kept disk: only this session's samples
     unlink(ROOT "/data/log/hr-vk-usage");
+    unlink(ROOT "/data/log/hr-capture.log");
     for(;;slice++){
         t+=50000000LL;
         ts.tv_sec=t/1000000000LL;ts.tv_nsec=t%1000000000LL;
@@ -183,7 +184,7 @@ static void profile_threads(void){
             prof_tree(ROOT "/data/local/hr-shader-cache",0,&files,&bytes);
             dprintf(1,"SHADERCACHE %lld files=%llu kB=%llu\n",t/1000,files,bytes/1024);
         }
-        for(int i=0;i<2;i++){
+        for(int i=0;i<3;i++){
             int file=open(logs[i],O_RDONLY|O_CLOEXEC);
             if(file<0)continue;
             char part[8192];ssize_t got;

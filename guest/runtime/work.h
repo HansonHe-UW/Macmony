@@ -9,6 +9,16 @@ static long long work_now(void){
     return ts.tv_sec*1000000LL+ts.tv_nsec/1000;
 }
 static void work_mark(const char *what){dprintf(1,"WORK %s %lld\n",what,work_now());}
+// hr.capture=1: ask the renderer to keep the next large render pass (bridge/pass_capture.hpp).
+static int work_captures=-1;
+static void work_capture(const char *what){
+    char path[96];
+    if(work_captures<0)return;
+    snprintf(path,sizeof path,ROOT "/data/log/hr-capture-%d",++work_captures);
+    int f=open(path,O_CREAT|O_WRONLY|O_CLOEXEC,0644);
+    if(f>=0)close(f);
+    dprintf(1,"WORK-capture %d %s %lld\n",work_captures,what,work_now());
+}
 static void work_to(int x,int y){ // one report, straight there
     if(x!=work_x||y!=work_y)move_pointer(x-work_x,y-work_y);
     work_x=x;work_y=y;
@@ -44,6 +54,7 @@ static void work_pass(const char *n){
         const short *a=ring[(i/5)%48],*b=ring[(i/5+1)%48];
         work_to(858+a[0]+(b[0]-a[0])*(i%5)/5,86+a[1]+(b[1]-a[1])*(i%5)/5);
         usleep(8333);
+        if(i==200&&n[0]=='1')work_capture("dragging a window");
     }
     work_to(858,86);usleep(150000);
     work_button(0);
@@ -59,19 +70,33 @@ static void work_pass(const char *n){
     usleep(1000000);
     work_mark(name);
     static const short rows[4]={424,646,692,738}; // Bluetooth, Display, Sound, Notifications
-    for(int i=0;i<4;i++){work_click(434,rows[i]);usleep(1500000);}
+    for(int i=0;i<4;i++){
+        work_click(434,rows[i]);
+        if(n[0]=='1'&&i<2){usleep(250000);work_capture(i?"a second page opening":"a page opening");usleep(1250000);}
+        else usleep(1500000);
+    }
     work_click(434,300); // back to the page it opened on
     usleep(1500000);
 }
 static void test_work(void){
     move_pointer(-30000,-30000);work_x=work_y=0;
     usleep(200000);
+    {
+        char line[2048]={0};
+        int fd=open("/proc/cmdline",O_RDONLY|O_CLOEXEC);
+        ssize_t got=fd<0?0:read(fd,line,sizeof line-1);
+        if(fd>=0)close(fd);
+        if(got>0&&strstr(line," hr.capture=1")){
+            work_captures=0;
+            for(int i=1;i<=8;i++){char path[96];snprintf(path,sizeof path,ROOT "/data/log/hr-capture-%d",i);unlink(path);}
+        }
+    }
     work_mark("unlock");
     work_click(755,686);
-    usleep(8000000);
+    usleep(5000000);work_capture("the desktop at rest");usleep(3000000);
     work_mark("open");
     work_click(1047,920);
-    usleep(8000000);
+    usleep(1200000);work_capture("a window opening");usleep(6800000);
     work_pass("1");
     work_pass("2");
     work_mark("end");

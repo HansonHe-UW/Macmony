@@ -296,6 +296,7 @@ static int start_desktop(int control){
                     if(strstr(cmdline," hr.prof=1"))setenv("HR_PROF","1",1); // bridge/pc_prof.hpp
                     if(strstr(cmdline," hr.vkusage=1"))setenv("HR_VK_USAGE","1",1); // bridge/vk_usage.hpp
                     if(strstr(cmdline," hr.vkusage=2"))setenv("HR_VK_USAGE","2",1);
+                    if(strstr(cmdline," hr.capture=1"))setenv("HR_PASS_CAPTURE","1",1); // bridge/pass_capture.hpp
                     const char *workers=strstr(cmdline," hr.workers=");
                     if(workers && workers[12]>='1' && workers[12]<='6'){
                         char value[2]={workers[12],0};setenv("LP_NUM_THREADS",value,1);

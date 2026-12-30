@@ -140,6 +140,8 @@ enum DisplayRate:Int,CaseIterable {
             if ProcessInfo.processInfo.environment["HR_PROF"]=="1" {boot.commandLine+=" hr.prof=1"}
             // What the renderer asks of Vulkan: calls, shaders, pipeline states (bridge/vk_usage.hpp). 2 also keeps the shaders' code.
             if let v=ProcessInfo.processInfo.environment["HR_VK_USAGE"],v=="1" || v=="2" {boot.commandLine+=" hr.vkusage=\(v)"}
+            // Keep whole render passes on the instance's disk to draw again on the Mac (bridge/pass_capture.hpp, tests/PassReplay.cpp).
+            if ProcessInfo.processInfo.environment["HR_PASS_CAPTURE"]=="1" {boot.commandLine+=" hr.capture=1"}
             // Comparison only: compile every shader afresh, as before the compiled-shader cache (guest/runtime/desktop.h).
             if ProcessInfo.processInfo.environment["HR_SHADER_CACHE"]=="0" {boot.commandLine+=" hr.shadercache=0"}
             if ProcessInfo.processInfo.environment["HR_SHADER_CACHE"]=="clear" {boot.commandLine+=" hr.shadercache=clear"}
